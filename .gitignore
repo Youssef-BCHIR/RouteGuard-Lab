@@ -1,0 +1,7 @@
+# Generated Containerlab files
+topology/clab-*/
+
+# Secrets
+.env
+*.pem
+*.key
