@@ -3,33 +3,61 @@ name: projet-bgp
 
 topology:
   nodes:
-    R1:
+    # AS65010 - Victime
+    V-R:
       kind: linux
       image: quay.io/frrouting/frr:10.2.1
 
-    R2:
-      kind: linux
-      image: quay.io/frrouting/frr:10.2.1
-
-    R4:
-      kind: linux
-      image: quay.io/frrouting/frr:10.2.1
-
-    R3:
-      kind: linux
-      image: quay.io/frrouting/frr:10.2.1
-
-    LAN1:
+    H-V:
       kind: linux
       image: alpine:3.20
 
-    LAN3:
+    # AS65020 - Transit
+    T-V:
+      kind: linux
+      image: quay.io/frrouting/frr:10.2.1
+
+    T-A:
+      kind: linux
+      image: quay.io/frrouting/frr:10.2.1
+
+    T-C:
+      kind: linux
+      image: quay.io/frrouting/frr:10.2.1
+
+    # AS65030 - Attaquant
+    A-R:
+      kind: linux
+      image: quay.io/frrouting/frr:10.2.1
+
+    H-A:
+      kind: linux
+      image: alpine:3.20
+
+    # AS65040 - Client / Observateur
+    C-R:
+      kind: linux
+      image: quay.io/frrouting/frr:10.2.1
+
+    H-C:
       kind: linux
       image: alpine:3.20
 
   links:
-    - endpoints: ["LAN1:eth1", "R1:eth1"]
-    - endpoints: ["R1:eth2", "R2:eth1"]
-    - endpoints: ["R2:eth2", "R4:eth1"]
-    - endpoints: ["R4:eth2", "R3:eth1"]
-    - endpoints: ["R3:eth2", "LAN3:eth1"]
+    # AS65010 - Victime
+    - endpoints: ["H-V:eth1", "V-R:eth1"]
+    - endpoints: ["V-R:eth2", "T-V:eth1"]
+
+    # AS65020 - Transit : maillage complet
+    - endpoints: ["T-V:eth2", "T-A:eth2"]
+    - endpoints: ["T-V:eth3", "T-C:eth2"]
+    - endpoints: ["T-A:eth3", "T-C:eth3"]
+
+    # AS65030 - Attaquant
+    - endpoints: ["T-A:eth1", "A-R:eth1"]
+    - endpoints: ["A-R:eth2", "H-A:eth1"]
+
+    # AS65040 - Client / Observateur
+    - endpoints: ["T-C:eth1", "C-R:eth1"]
+    - endpoints: ["C-R:eth2", "H-C:eth1"]
+
