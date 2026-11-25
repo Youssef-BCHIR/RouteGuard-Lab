@@ -1,0 +1,61 @@
+name: projet-bgp
+
+topology:
+  nodes:
+    # AS65010 - Victime
+    V-R:
+      kind: linux
+      image: quay.io/frrouting/frr:10.2.1
+      binds:
+        - ../configs/V-R:/etc/frr
+    H-V:
+      kind: linux
+      image: alpine:3.20
+
+    # AS65020 - Transit
+    T-V:
+      kind: linux
+      image: quay.io/frrouting/frr:10.2.1
+      binds:
+        - ../configs/T-V:/etc/frr
+    T-A:
+      kind: linux
+      image: quay.io/frrouting/frr:10.2.1
+      binds:
+        - ../configs/T-A:/etc/frr
+    T-C:
+      kind: linux
+      image: quay.io/frrouting/frr:10.2.1
+      binds:
+        - ../configs/T-C:/etc/frr
+
+    # AS65030 - Attaquant
+    A-R:
+      kind: linux
+      image: quay.io/frrouting/frr:10.2.1
+      binds:
+        - ../configs/A-R:/etc/frr
+    H-A:
+      kind: linux
+      image: alpine:3.20
+
+    # AS65040 - Client / Observateur
+    C-R:
+      kind: linux
+      image: quay.io/frrouting/frr:10.2.1
+      binds:
+        - ../configs/C-R:/etc/frr
+    H-C:
+      kind: linux
+      image: alpine:3.20
+
+  links:
+    - endpoints: ["H-V:eth1", "V-R:eth1"]
+    - endpoints: ["V-R:eth2", "T-V:eth1"]
+    - endpoints: ["T-V:eth2", "T-A:eth2"]
+    - endpoints: ["T-V:eth3", "T-C:eth2"]
+    - endpoints: ["T-A:eth3", "T-C:eth3"]
+    - endpoints: ["T-A:eth1", "A-R:eth1"]
+    - endpoints: ["A-R:eth2", "H-A:eth1"]
+    - endpoints: ["T-C:eth1", "C-R:eth1"]
+    - endpoints: ["C-R:eth2", "H-C:eth1"]

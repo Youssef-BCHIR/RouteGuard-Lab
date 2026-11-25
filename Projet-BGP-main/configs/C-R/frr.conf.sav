@@ -1,0 +1,7 @@
+frr defaults traditional
+hostname C-R
+service integrated-vtysh-config
+!
+interface eth1
+ ip address 192.0.2.11/31
+!
