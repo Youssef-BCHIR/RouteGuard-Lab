@@ -1,0 +1,2 @@
+scenario,stage,attack,routers_hijacked,ases_touched,pings_to_attacker_H-A,pings_to_victim_H-V,routes_received_from_A-R,routes_accepted_from_A-R,session_A-R,T-A_cpu,T-A_mem
+S6-11-full-forged-sub,filters+rov,forged-sub,0/5,0/3,0,0,0,0,Established,0.01%,30.64MiB
