@@ -61,3 +61,19 @@ After a `flood` with max-prefix, the session stays down: run `clear` then
 - **Route leak**: A-R has only one neighbour. It needs an extra link, e.g. `A-R:eth3 ↔ C-R:eth3` as a peering, to leak transit routes to C-R.
 - **IPv6** versions of the attacks once BGP IPv6 is configured.
 - **Validator outage**: behaviour after `rtr-stop` (VRPs kept until expire = 7200 s, then fail-open).
+
+## RPKI/ROV implementation additions
+
+- `rov-ovs.sh enable|disable|status`: controlled downstream OVS/T3 experiment.
+  This is separate from primary T-A ingress rejection. Always save mode-A
+  evidence first and run `rov-ovs.sh disable` after T3.
+- `verify-rov.sh [output-directory]`: collects RPKI cache/VRP state, BGP
+  summaries, and received/accepted route views from T-A and T-C.
+- `../rpki/IMPLEMENTATION.md`: architecture, existing-state audit, target VRPs,
+  protection modes, service handoff requirements and validation limitations.
+
+The default `attack.sh rtr-start` remains StayRTR with static JSON at
+`172.20.20.13:8282`. This is retained as a fixture/fallback and must not be
+reported as cryptographic RPKI validation. The Krill → Routinator service layer
+requires a verified TA/TAL and lab-reachable RTR handoff before changing the
+FRR cache endpoint.
