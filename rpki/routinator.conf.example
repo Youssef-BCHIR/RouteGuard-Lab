@@ -1,0 +1,11 @@
+# Routinator configuration example for the INSAT isolated lab.
+# Install the Krill testbed TAL into /etc/routinator/tals/ before starting.
+# Configure Krill's repository/TLS endpoint so it is reachable from Routinator.
+# Do not set allow-dubious-hosts unless the isolated testbed actually requires it.
+
+repository-dir = "/var/lib/routinator/repository"
+tal-dir = "/etc/routinator/tals"
+# Report requirement: standard RTR TCP port. Keep this bound to the lab network.
+rtr-listen = ["0.0.0.0:323"]
+# Keep HTTP administration/metrics disabled unless separately secured.
+http-listen = []
