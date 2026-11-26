@@ -1,0 +1,72 @@
+# Application-specific description of the existing Projet-BGP lab.
+#
+# This file does NOT replace any project file. It only tells the GUI where the
+# existing topology / scripts / RPKI files are (paths relative to the project
+# root, i.e. the folder that contains gui/), and which role each node plays.
+# At startup every value below is cross-checked against the real files
+# (topology YAML, configs/*/frr.conf, attacks/attack.sh); any mismatch is shown
+# on the "Logs & System" page instead of being silently trusted.
+
+topologies:
+  - id: default
+    file: topology/lab.clab.yml
+    label: "topology/lab.clab.yml (configs/)"
+  # Referenced by attacks/run-scenarios.sh and REPO_FILES_GUIDE.md.
+  # Absent from the supplied folder: shown as "unavailable" when missing.
+  - id: projet-bgp-main
+    file: Projet-BGP-main/topology/lab.clab.yml
+    label: "Projet-BGP-main/ (secured variant)"
+    optional: true
+
+scripts:
+  attack: attacks/attack.sh
+  measure: attacks/measure.sh
+  setup_hosts: attacks/setup-hosts.sh
+  run_scenarios: attacks/run-scenarios.sh
+
+results_dir: results
+
+rpki:
+  default_dataset: rpki/roas.json
+  dataset_dirs: [rpki, results/roa-variants]
+  container: rpki-rtr          # name used by attack.sh rtr-start / rtr-stop
+  host: 172.20.20.13           # address used by attack.sh and by the frr.conf "rpki cache" lines
+  port: 8282
+  image: rpki/stayrtr
+
+roles:
+  V-R: victim
+  H-V: victim-host
+  T-V: transit
+  T-A: transit
+  T-C: transit
+  A-R: attacker
+  H-A: attacker-host
+  C-R: observer
+  H-C: observer-host
+
+victim:
+  router: V-R
+  asn: 65010
+  prefix: 198.51.100.0/24
+  host: H-V
+  service_ip: 198.51.100.10      # setup-hosts.sh
+  probe_exact_ip: 198.51.100.200 # measure.sh hint for /24-only attacks
+
+attacker:
+  router: A-R
+  asn: 65030
+  host: H-A
+  upstream: T-A                  # transit router peering with the attacker
+  session_ip: 192.0.2.9          # A-R address as seen by T-A
+
+observer:
+  router: C-R
+  asn: 65040
+  host: H-C
+  prefix: 203.0.113.0/24
+  ip: 203.0.113.10
+
+# Routers counted by measure.sh (A-R excluded: it is the attacker)
+measured_routers: [V-R, T-V, T-A, T-C, C-R]
+transit_routers: [T-V, T-A, T-C]

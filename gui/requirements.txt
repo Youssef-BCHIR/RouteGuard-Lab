@@ -1,0 +1,5 @@
+streamlit>=1.37,<2
+plotly>=5.22,<6
+PyYAML>=6,<7
+pandas>=2.0
+reportlab>=4.0,<5   # optional: PDF report export
