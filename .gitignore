@@ -8,3 +8,8 @@ topology/clab-*/
 topology/clab-projet-bgp/
 .clab/
 __pycache__/
+
+# RPKI service runtime data (keys, tokens, logs)
+rpki/service/state/
+rpki/evidence/
+rpki/service/env

@@ -6,7 +6,7 @@ set -Eeuo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 T="$SERVICE_DIR/tools"
 
-current_json() { krillc roas list --ca "$KRILL_CA" --format json; }
+current_json() { krillc --format json roas list --ca "$KRILL_CA"; }
 
 apply() {
   local n=$1 nowait=${2:-}; local f="$SERVICE_DIR/scenarios/$n.json"

@@ -7,7 +7,8 @@
 #   disable-rsync   -> Krill's embedded repo is served over RRDP/HTTPS only
 #   rrdp-root-certs -> trust ONLY the lab CA; TLS verification stays ON
 repository-dir = "/home/routinator/.rpki-cache/repository"
-tal-dir = "/etc/routinator/tals"
+no-rir-tals = true
+extra-tals-dir = "/etc/routinator/tals"
 rtr-listen = ["@ROUTINATOR_IP@:@RTR_PORT@"]
 http-listen = ["127.0.0.1:9556"]
 disable-rsync = true

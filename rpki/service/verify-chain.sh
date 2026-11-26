@@ -37,7 +37,7 @@ rtr_from() { # RTR query issued FROM the transit router (python3 there), fallbac
 
 # ---- G1 Krill ---------------------------------------------------------------------------------------------
 krillc list > "$OUT/10-krill-ca-list.txt" 2>&1 || true
-krillc roas list --ca "$KRILL_CA" --format json > "$OUT/11-krill-roas.json" 2>&1 || true
+krillc --format json roas list --ca "$KRILL_CA" > "$OUT/11-krill-roas.json" 2>&1 || true
 docker logs --tail 200 "$KRILL_NAME" > "$OUT/12-krill.log" 2>&1 || true
 [ -s "$STATE/tals/krill-testbed.tal" ] && { cp "$STATE/tals/krill-testbed.tal" "$OUT/13-testbed.tal"; sha256sum "$STATE/tals/krill-testbed.tal" > "$OUT/13-testbed.tal.sha256"; }
 d=$(python3 "$T/scenario_delta.py" --target "$SERVICE_DIR/scenarios/baseline.json" --current "$OUT/11-krill-roas.json" 2>/dev/null || echo ERR)
@@ -77,7 +77,7 @@ gate G5 "From T-V, T-A and T-C namespaces: TCP/${RTR_PORT} reachable and the RTR
 { echo "StayRTR fallback:"; docker inspect -f '{{.State.Status}} {{.Config.Image}}' rpki-rtr 2>&1 || echo "not running (start with attacks/attack.sh rtr-start)"
   echo; echo "FRR cache lines in repo configs (must still be the StayRTR endpoint until Member 2 switches):"
   grep -n 'rpki cache' "$REPO"/configs/T-{V,A,C}/frr.conf; } > "$OUT/60-fallback-and-frr.txt" 2>&1 || true
-grep -c "tcp ${STAYRTR_IP} ${STAYRTR_PORT}" "$OUT/60-fallback-and-frr.txt" | grep -q '^3$'; gate G6 "repo FRR configs still point to the StayRTR fallback (not modified by Member 1)" $?
+grep -c "tcp ${STAYRTR_IP} ${STAYRTR_PORT}" "$OUT/60-fallback-and-frr.txt" | grep -q '^3$'; gate G6 "repo FRR configs still point to the StayRTR fallback (unchanged by the RPKI service layer)" $?
 
 # ---- FULL: persistence + scenario cycle -------------------------------------------------------------------
 if $FULL; then
