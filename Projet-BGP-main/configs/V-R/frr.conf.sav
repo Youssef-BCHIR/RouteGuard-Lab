@@ -1,7 +1,0 @@
-frr defaults traditional
-hostname V-R
-service integrated-vtysh-config
-!
-interface eth2
- ip address 192.0.2.6/31
-!

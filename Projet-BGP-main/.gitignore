@@ -1,9 +1,0 @@
-# Generated Containerlab files
-topology/clab-*/
-
-# Secrets
-.env
-*.pem
-*.key
-topology/clab-projet-bgp/
-.clab/
