@@ -1,0 +1,44 @@
+# S5-02-filters-exact - exact-prefix hijack, prefix filters
+stage: filters | attack: exact | date: 2026-11-25 21:09:29
+
+## RPKI cache (T-A)
+No connection to RPKI cache server.
+
+## Routing view: best path of each router to 198.51.100.10
+ROUTER AS      PREFIX             AS_PATH                ORIGIN
+V-R   65010   198.51.100.0/24    <local>                65010
+T-V   65020   198.51.100.0/24    65010                  65010
+T-A   65020   198.51.100.0/24    65030                  65030  <== HIJACKED
+T-C   65020   198.51.100.0/24    65010                  65010
+C-R   65040   198.51.100.0/24    65020 65010            65010
+-----
+routers hijacked : 1 / 5 (20%)
+ASes touched     : 1 / 3  (65020)
+
+## Traffic: 10 pings H-C -> 198.51.100.10
+received by attacker H-A : 0
+received by victim   H-V : 10
+10 packets transmitted, 10 packets received, 0% packet loss
+round-trip min/avg/max = 0.106/0.315/0.412 ms
+
+## T-A <- A-R (session: Established): received 2 / accepted 1
+--- received (before policy, first 10):
+ *> 198.51.100.0/24  192.0.2.9                0             0 65030 i
+ *> 203.0.113.0/24   192.0.2.9                              0 65030 65020 65040 i
+--- accepted (after policy, first 10):
+ *>  198.51.100.0/24  192.0.2.9                0    200      0 65030 i
+
+## T-A view of 198.51.100.0/24 (with RPKI state)
+  10.0.0.1 10.0.0.3 192.0.2.9
+  65030
+      Origin IGP, metric 0, localpref 200, valid, external, best (Peer Type)
+  65010
+      Origin IGP, metric 0, localpref 200, valid, internal
+
+## CPU / RAM (routers)
+clab-projet-bgp-A-R,0.01%,28.29MiB / 11.53GiB
+clab-projet-bgp-C-R,0.03%,26.9MiB / 11.53GiB
+clab-projet-bgp-T-A,0.26%,29.89MiB / 11.53GiB
+clab-projet-bgp-T-C,0.38%,29.48MiB / 11.53GiB
+clab-projet-bgp-T-V,0.22%,28.01MiB / 11.53GiB
+clab-projet-bgp-V-R,0.31%,26.45MiB / 11.53GiB

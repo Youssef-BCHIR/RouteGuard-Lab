@@ -1,0 +1,44 @@
+# S6-06-noroa-subprefix - sub-prefix hijack, victim has NO ROA (NotFound)
+stage: rov-no-roa | attack: subprefix | date: 2026-11-25 21:05:18
+
+## RPKI cache (T-A)
+Connected to group 1
+rpki tcp cache 172.20.20.13 8282 pref 1 (connected)
+
+## Routing view: best path of each router to 198.51.100.10
+ROUTER AS      PREFIX             AS_PATH                ORIGIN
+V-R   65010   198.51.100.0/25    65020 65030            65030  <== HIJACKED
+T-V   65020   198.51.100.0/25    65030                  65030  <== HIJACKED
+T-A   65020   198.51.100.0/25    65030                  65030  <== HIJACKED
+T-C   65020   198.51.100.0/25    65030                  65030  <== HIJACKED
+C-R   65040   198.51.100.0/25    65020 65030            65030  <== HIJACKED
+-----
+routers hijacked : 5 / 5 (100%)
+ASes touched     : 3 / 3  (65040 65020 65010)
+
+## Traffic: 10 pings H-C -> 198.51.100.10
+received by attacker H-A : 10
+received by victim   H-V : 0
+10 packets transmitted, 10 packets received, 0% packet loss
+round-trip min/avg/max = 0.098/0.244/0.650 ms
+
+## T-A <- A-R (session: Established): received 3 / accepted 1
+--- received (before policy, first 10):
+ *> 198.51.100.0/24  192.0.2.9                              0 65030 65020 65010 i
+ *> 198.51.100.0/25  192.0.2.9                0             0 65030 i
+ *> 203.0.113.0/24   192.0.2.9                              0 65030 65020 65040 i
+--- accepted (after policy, first 10):
+N*>  198.51.100.0/25  192.0.2.9                0             0 65030 i
+
+## T-A view of 198.51.100.0/24 (with RPKI state)
+  192.0.2.9
+  65010
+      Origin IGP, metric 0, localpref 100, valid, internal, best (First path received), rpki validation-state: not found
+
+## CPU / RAM (routers)
+clab-projet-bgp-A-R,0.06%,29.11MiB / 11.53GiB
+clab-projet-bgp-C-R,0.02%,26.54MiB / 11.53GiB
+clab-projet-bgp-T-A,0.02%,30.38MiB / 11.53GiB
+clab-projet-bgp-T-C,0.00%,29.25MiB / 11.53GiB
+clab-projet-bgp-T-V,0.01%,28.55MiB / 11.53GiB
+clab-projet-bgp-V-R,0.01%,26.21MiB / 11.53GiB
