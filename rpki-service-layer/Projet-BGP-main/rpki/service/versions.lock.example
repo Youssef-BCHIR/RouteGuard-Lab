@@ -1,0 +1,5 @@
+# Copy to versions.lock AFTER the first successful `./rpki-service.sh up`,
+# using the digests printed in state/versions.resolved. Then commit it.
+# Do not invent tags: use the exact image reference your run resolved.
+KRILL_IMAGE=nlnetlabs/krill@sha256:REPLACE_WITH_RESOLVED_DIGEST
+ROUTINATOR_IMAGE=nlnetlabs/routinator@sha256:REPLACE_WITH_RESOLVED_DIGEST
