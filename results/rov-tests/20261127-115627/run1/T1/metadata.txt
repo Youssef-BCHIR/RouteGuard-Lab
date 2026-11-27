@@ -1,5 +1,0 @@
-scenario: T1
-mode: none: policy-off
-description: A-R announces 198.51.100.0/25
-date: 2026-11-27T11:57:42+01:00
-active VRP scenario: ]

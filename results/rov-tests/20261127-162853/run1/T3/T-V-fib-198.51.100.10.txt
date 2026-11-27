@@ -1,5 +1,0 @@
-Routing entry for 0.0.0.0/0
-  Known via "kernel", distance 0, metric 0, best
-  Last update 00:53:20 ago
-  * 172.20.20.1, via eth0, weight 1
-

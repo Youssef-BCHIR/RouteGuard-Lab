@@ -1,8 +1,0 @@
-Connected to group 1
-rpki tcp cache 172.20.20.15 323 pref 1 (connected)
-RPKI/RTR prefix table
-Prefix                                   Prefix Length  Origin-AS
-198.51.100.0                                24 -  24   65010
-203.0.113.0                                 24 -  24   65040
-Number of IPv4 Prefixes: 2
-Number of IPv6 Prefixes: 0

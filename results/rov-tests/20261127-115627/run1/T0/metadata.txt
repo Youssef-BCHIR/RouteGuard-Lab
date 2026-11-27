@@ -1,5 +1,0 @@
-scenario: T0
-mode: A: ROV-IN on T-A
-description: no attack
-date: 2026-11-27T11:57:03+01:00
-active VRP scenario: ]

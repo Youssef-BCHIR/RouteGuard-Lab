@@ -1,5 +1,0 @@
-scenario: T4
-mode: A: ROV-IN on T-A
-description: A-R withdrew 198.51.100.0/25
-date: 2026-11-27T12:00:00+01:00
-active VRP scenario: ]

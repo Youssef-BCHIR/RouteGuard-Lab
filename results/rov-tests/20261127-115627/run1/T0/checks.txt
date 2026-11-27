@@ -1,3 +1,0 @@
-PASS T-V classifies the victim /24 as valid got=valid expected=valid
-PASS no attack /25 in T-A table got=no expected=no
-PASS client reaches the victim host got=yes expected=yes

@@ -1,22 +1,22 @@
 #!/bin/bash
-# Launch the Projet-BGP control GUI. Run from anywhere; it finds the project itself.
-#   ./gui/run.sh            (creates gui/.venv on first run, then starts Streamlit)
+# Start the GUI (Linux / WSL), then open http://localhost:8501
+# Uses Streamlit if it is already installed, otherwise installs it in gui/.venv.
 set -e
-HERE="$(cd "$(dirname "$0")" && pwd)"
-cd "$HERE"
+cd "$(dirname "$0")"
 
-if ! command -v docker >/dev/null 2>&1; then
-  echo "WARNING: docker not found in PATH. The GUI will start but cannot control the lab." >&2
-fi
-if ! command -v containerlab >/dev/null 2>&1; then
-  echo "WARNING: containerlab not found in PATH. Deploy/destroy will be disabled." >&2
+if python3 -c "import streamlit" 2>/dev/null; then
+  exec python3 -m streamlit run app.py "$@"
 fi
 
-if [ ! -d .venv ]; then
-  echo "Creating virtualenv in gui/.venv ..."
-  python3 -m venv .venv
-  ./.venv/bin/pip install --quiet --upgrade pip
+if [ ! -x .venv/bin/streamlit ]; then
+  rm -rf .venv
+  if ! python3 -m venv .venv 2>/dev/null; then
+    rm -rf .venv
+    echo "Streamlit is not installed. Install it with ONE of:" >&2
+    echo "  sudo apt install python3-venv     (then run ./gui/run.sh again)" >&2
+    echo "  pip install --user streamlit" >&2
+    exit 1
+  fi
   ./.venv/bin/pip install --quiet -r requirements.txt
 fi
-
 exec ./.venv/bin/streamlit run app.py "$@"

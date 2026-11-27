@@ -1,5 +1,0 @@
-PASS T-A RECEIVED the /25 from A-R got=yes expected=yes
-PASS T-A did NOT accept it (rejected by ROV-IN) got=no expected=no
-PASS the /25 is not in T-A table got=no expected=no
-PASS the /25 never reaches T-C got=no expected=no
-PASS client stays on the victim got=yes expected=yes

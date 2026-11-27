@@ -1,3 +1,0 @@
-PASS T-A no longer receives the /25 got=no expected=no
-PASS ROV-IN still attached on T-A got=yes expected=yes
-PASS client back on the victim got=yes expected=yes

@@ -1,0 +1,203 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; background: transparent; font-family: "Source Sans Pro", Helvetica, Arial, sans-serif; }
+  svg { width: 100%; height: auto; display: block; }
+  .muted { fill: #8b949e; font-size: 13px; }
+  .link { stroke: #6e7681; stroke-width: 4; stroke-linecap: round; }
+  .rpki-link { stroke: #3fb950; stroke-width: 2.5; stroke-dasharray: 6 6; animation: dash 1s linear infinite; }
+  .as-box { fill: none; stroke-width: 2.5; }
+  .as-label { font-size: 15px; font-weight: 700; }
+  .node-box { stroke: #30363d; stroke-width: 1.5; }
+  .node-name { font-size: 15px; font-weight: 700; fill: #111; text-anchor: middle; }
+  .node-sub { font-size: 11px; fill: #333; text-anchor: middle; }
+  .tag { font-size: 12px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: rgba(0,0,0,.55); stroke-width: 3px; }
+  .badge { font-size: 13px; font-weight: 700; text-anchor: middle; }
+  .glow { fill: none; stroke-width: 4; animation: pulse 1.2s ease-in-out infinite; }
+  .down { opacity: .35; }
+  @keyframes pulse { 0%,100% { stroke-opacity: .25; } 50% { stroke-opacity: 1; } }
+  @keyframes dash { to { stroke-dashoffset: -12; } }
+  .fade { animation: fade 2.2s ease-out forwards; }
+  @keyframes fade { 0% { opacity: 0; } 15% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
+</style>
+</head>
+<body>
+<svg id="svg" viewBox="0 0 1000 480">
+  <g id="boxes"></g><g id="links"></g><g id="flows"></g><g id="nodes"></g><g id="fx"></g>
+</svg>
+<script>
+const D = __DATA__;   // filled in by app.py: live lab state + the action being run
+const NS = "http://www.w3.org/2000/svg";
+const C = { victim: "#4a9be0", transit: "#9e9e9e", secure: "#3fb950", attacker: "#e5484d",
+            client: "#a77fd6", bgp: "#4a9be0", drop: "#9e9e9e" };
+const P = { "H-V": [80, 250], "V-R": [215, 250], "T-V": [370, 250], "T-A": [560, 140], "T-C": [560, 360],
+            "A-R": [740, 140], "H-A": [895, 140], "C-R": [740, 360], "H-C": [895, 360], "RPKI": [470, 250] };
+const LINKS = [["H-V","V-R"],["V-R","T-V"],["T-V","T-A"],["T-V","T-C"],["T-A","T-C"],["T-A","A-R"],
+               ["A-R","H-A"],["T-C","C-R"],["C-R","H-C"]];
+const up = D.lab === "up", secure = D.protection === "on";
+const showRpki = D.rpki === "up" || D.event === "secure";
+
+function el(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  (parent || document.getElementById("fx")).appendChild(e);
+  return e;
+}
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// ---------------------------------------------------------------- static drawing
+function asBox(x, y, w, h, color, label) {
+  el("rect", { x, y, width: w, height: h, rx: 16, class: "as-box", stroke: color }, $("boxes"));
+  el("text", { x: x + 14, y: y + 22, class: "as-label", fill: color }, $("boxes"), label);
+}
+asBox(20, 195, 255, 110, C.victim, "AS65010 · victim");
+asBox(305, 85, 320, 330, secure ? C.secure : C.transit, "AS65020 · transit" + (secure ? " · 🛡 protected" : ""));
+asBox(665, 85, 315, 110, C.attacker, "AS65030 · attacker");
+asBox(665, 305, 315, 110, C.client, "AS65040 · client");
+
+for (const [a, b] of LINKS)
+  el("line", { x1: P[a][0], y1: P[a][1], x2: P[b][0], y2: P[b][1], class: "link" }, $("links"));
+if (showRpki) for (const r of ["T-V", "T-A", "T-C"])
+  el("line", { x1: P.RPKI[0], y1: P.RPKI[1], x2: P[r][0], y2: P[r][1], class: "rpki-link" }, $("links"));
+
+function node(name, sub, fill, w) {
+  const [x, y] = P[name]; w = w || 96;
+  const g = el("g", { id: "n-" + name }, $("nodes"));
+  el("rect", { x: x - w / 2, y: y - 24, width: w, height: 48, rx: 12, fill, class: "node-box" }, g);
+  el("text", { x, y: sub ? y - 2 : y + 5, class: "node-name" }, g, name);
+  if (sub) el("text", { x, y: y + 14, class: "node-sub" }, g, sub);
+  return g;
+}
+const attacking = D.attack === "on";
+node("H-V", "198.51.100.10", "#d6e9f8", 120);
+node("V-R", "", "#aed0ee");
+for (const r of ["T-V", "T-A", "T-C"]) node(r, secure ? "🛡 ROV" : "", secure ? "#c8ecd0" : "#dff0d8");
+node("A-R", attacking ? "announces /25" : "", attacking ? "#ff8a8a" : "#f4c7c3");
+node("H-A", "fake 198.51.100.10", attacking ? "#ff8a8a" : "#f4c7c3", 140);
+node("C-R", "", "#e4d9ef");
+node("H-C", "203.0.113.10", "#e4d9ef", 120);
+if (showRpki) node("RPKI", "Routinator", "#e8f5e9", 92);
+if (!up) $("nodes").setAttribute("class", "down"), $("links").setAttribute("class", "down");
+
+// ping counters of the last traffic test
+for (const h of ["H-V", "H-A"]) if (D.pings && D.pings[h] !== undefined) {
+  const [x, y] = P[h]; const n = D.pings[h];
+  el("text", { x, y: y + 44, class: "badge", fill: n > 0 ? (h === "H-A" ? C.attacker : C.victim) : "#8b949e" },
+     $("nodes"), `last test: ${n}/5 pings`);
+}
+
+// hijack route status on the attacker link
+if (up && attacking) {
+  const mx = (P["T-A"][0] + P["A-R"][0]) / 2, my = P["T-A"][1] - 14;
+  if (D.hijack === "rejected") {
+    el("text", { x: mx, y: my, class: "tag", fill: C.attacker }, $("nodes"), "198.51.100.0/25");
+    el("text", { x: P["T-A"][0], y: P["T-A"][1] - 36, class: "tag", fill: C.attacker }, $("nodes"), "✖ RPKI invalid → dropped");
+  } else {
+    el("text", { x: mx, y: my, class: "tag", fill: C.attacker }, $("nodes"), "198.51.100.0/25 ✔ accepted");
+  }
+}
+
+// ---------------------------------------------------------------- animation helpers
+function travel(points, color, opts = {}) {     // one packet along a polyline
+  const seg = [], speed = opts.speed || 240;
+  let total = 0;
+  for (let i = 1; i < points.length; i++) {
+    const d = Math.hypot(points[i][0] - points[i-1][0], points[i][1] - points[i-1][1]);
+    seg.push(d); total += d;
+  }
+  const layer = opts.layer || $("fx");
+  const g = el("g", {}, layer);
+  el("circle", { r: opts.r || 7, fill: color, stroke: "#fff", "stroke-width": 2 }, g);
+  if (opts.label) el("text", { y: -13, class: "tag", fill: color }, g, opts.label);
+  const dur = total / speed * 1000;
+  return new Promise(resolve => {
+    const t0 = performance.now();
+    (function step(t) {
+      let p = Math.min(1, (t - t0) / dur) * total, i = 0;
+      while (i < seg.length - 1 && p > seg[i]) p -= seg[i++];
+      const f = seg[i] ? p / seg[i] : 1, a = points[i], b = points[i + 1] || a;
+      g.setAttribute("transform", `translate(${a[0] + (b[0] - a[0]) * f},${a[1] + (b[1] - a[1]) * f})`);
+      if (t - t0 < dur) requestAnimationFrame(step); else { g.remove(); resolve(); }
+    })(t0);
+  });
+}
+function flash(name, color, text) {
+  const [x, y] = P[name];
+  const r = el("rect", { x: x - 56, y: y - 30, width: 112, height: 60, rx: 14, fill: "none", stroke: color,
+                         "stroke-width": 4, class: "fade" });
+  setTimeout(() => r.remove(), 2300);
+  if (text) { const t = el("text", { x, y: y + 46, class: "tag fade", fill: color }, undefined, text);
+              setTimeout(() => t.remove(), 2300); }
+}
+async function spread(levels, color, label, stopAt) {   // BGP update spreading router by router
+  for (const level of levels) {
+    await Promise.all(level.map(async ([a, b]) => {
+      await travel([P[a], P[b]], color, { label, speed: 260, r: 8 });
+      if (b === stopAt) flash(b, C.attacker, "✖ RPKI invalid → dropped"); else flash(b, color);
+    }));
+    if (level.some(([, b]) => b === stopAt)) return;
+  }
+}
+
+// ---------------------------------------------------------------- what each button shows
+const EVENTS = {
+  deploy:  () => spread([[["V-R","T-V"]], [["T-V","T-A"],["T-V","T-C"]], [["T-A","A-R"],["T-C","C-R"]]],
+                        C.bgp, "BGP 198.51.100.0/24"),
+  attack:  () => spread([[["A-R","T-A"]], [["T-A","T-V"],["T-A","T-C"]], [["T-V","V-R"],["T-C","C-R"]]],
+                        C.attacker, "BGP 198.51.100.0/25", secure ? "T-A" : null),
+  secure:  async () => {
+    flash("RPKI", C.secure, "ROA: 198.51.100.0/24 → AS65010 only");
+    await Promise.all(["T-V","T-A","T-C"].map(r => travel([P.RPKI, P[r]], C.secure, { label: "VRP", speed: 160 })
+                                                .then(() => flash(r, C.secure, "🛡 ROV on"))));
+  },
+  clear:   () => spread([[["A-R","T-A"]], [["T-A","T-V"],["T-A","T-C"]]], C.drop, "withdraw /25"),
+  unsecure: async () => { for (const r of ["T-V","T-A","T-C"]) flash(r, C.drop, "ROV off"); },
+  check:   async () => flash("H-C", C.client, "5 pings"),
+};
+
+async function loopEvent() {
+  const fn = EVENTS[D.event]; if (!fn) return;
+  do { await fn(); await sleep(1200); } while (D.running);
+}
+
+// ---------------------------------------------------------------- live traffic (real forwarding path)
+async function traffic() {
+  const path = (D.path || "").split(" ").filter(Boolean);
+  if (!up || path.length < 2) return;
+  const dropped = path[path.length - 1] === "drop";
+  const hops = dropped ? path.slice(0, -1) : path;
+  const dest = hops[hops.length - 1];
+  const color = dropped ? C.drop : dest === "H-A" ? C.attacker : C.victim;
+  const pts = hops.map(h => P[h]);
+
+  el("polyline", { points: pts.map(p => p.join(",")).join(" "), fill: "none", stroke: color,
+                   "stroke-width": 14, "stroke-opacity": .22, "stroke-linejoin": "round",
+                   "stroke-linecap": "round" }, $("links"));
+  if (!dropped) {
+    const [x, y] = P[dest];
+    el("rect", { x: x - 76, y: y - 30, width: 152, height: 60, rx: 14, stroke: color, class: "glow" }, $("nodes"));
+  }
+  const msg = dropped ? "traffic is dropped" :
+              dest === "H-A" ? "⚠ the ATTACKER receives the client's traffic" : "✔ the traffic reaches the real victim";
+  el("text", { x: 500, y: 462, "text-anchor": "middle", "font-size": 17, "font-weight": 700, fill: color },
+     $("nodes"), msg);
+  el("text", { x: P["H-C"][0], y: P["H-C"][1] + 44, class: "badge", fill: C.client }, $("nodes"), "ping → 198.51.100.10");
+
+  while (true) {
+    travel(pts, color, { layer: $("flows"), speed: 230, r: 6 });
+    await sleep(650);
+  }
+}
+
+el("text", { x: 20, y: 30, class: "muted" }, $("boxes"),
+   up ? "Live: packets follow the routers' real forwarding tables (refreshed every 5 s)"
+      : (D.event === "deploy" ? "Deploying…" : "Lab stopped: press 1 · Deploy"));
+traffic();
+loopEvent();
+</script>
+</body>
+</html>

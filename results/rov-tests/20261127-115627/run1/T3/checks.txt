@@ -1,4 +1,0 @@
-PASS T-A accepts the Invalid /25 on purpose (T3 only) got=yes expected=yes
-PASS T-C RECEIVED the /25 from T-A got=yes expected=yes
-PASS T-C did NOT keep it (OVS-FROM-TA rejected it) got=no expected=no
-FAIL client stays on the victim got=no expected=yes

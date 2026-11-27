@@ -1,5 +1,0 @@
-T0,A: ROV-IN on T-A,rcv_TA=no,acc_TA=no,in_table_TC=no,rcv_TC_from_TA=no,H-A=0,H-V=10,2026-11-27T11:57:06+01:00
-T1,none: policy-off,rcv_TA=yes,acc_TA=yes,in_table_TC=yes,rcv_TC_from_TA=no,H-A=10,H-V=0,2026-11-27T11:57:45+01:00
-T2,A: ROV-IN on T-A,rcv_TA=yes,acc_TA=no,in_table_TC=no,rcv_TC_from_TA=no,H-A=0,H-V=10,2026-11-27T11:58:25+01:00
-T3,B: OVS downstream (T-A permit + send-community extended rpki, T-C OVS-FROM-TA),rcv_TA=yes,acc_TA=yes,in_table_TC=no,rcv_TC_from_TA=yes,H-A=10,H-V=0,2026-11-27T11:59:14+01:00
-T4,A: ROV-IN on T-A,rcv_TA=no,acc_TA=no,in_table_TC=no,rcv_TC_from_TA=no,H-A=0,H-V=10,2026-11-27T12:00:04+01:00

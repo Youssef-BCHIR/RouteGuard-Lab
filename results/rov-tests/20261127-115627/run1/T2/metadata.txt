@@ -1,5 +1,0 @@
-scenario: T2
-mode: A: ROV-IN on T-A
-description: A-R announces 198.51.100.0/25, ROV-IN only (no prefix/AS-path filter)
-date: 2026-11-27T11:58:21+01:00
-active VRP scenario: ]

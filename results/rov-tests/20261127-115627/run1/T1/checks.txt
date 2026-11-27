@@ -1,4 +1,0 @@
-PASS T-A receives the /25 from A-R (prerequisite for T2) got=yes expected=yes
-PASS T-A accepts the /25 (no protection) got=yes expected=yes
-PASS T-A classifies the /25 as invalid even if accepted got=invalid expected=invalid
-PASS traffic reaches the attacker H-A got=yes expected=yes
