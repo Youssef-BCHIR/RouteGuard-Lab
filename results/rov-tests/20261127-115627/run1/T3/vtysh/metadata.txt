@@ -1,0 +1,4 @@
+Evidence captured: 2026-11-27T11:59:11+01:00
+Lab: clab-projet-bgp
+Scenario/mode: T3 / B: OVS downstream (T-A permit + send-community extended rpki, T-C OVS-FROM-TA)
+Important: inspect the files; command success alone is not proof of route classification or OVS receipt.

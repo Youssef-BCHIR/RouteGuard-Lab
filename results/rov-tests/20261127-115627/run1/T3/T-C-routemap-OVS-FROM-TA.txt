@@ -1,0 +1,43 @@
+ZEBRA:
+route-map: OVS-FROM-TA Invoked: 0 Optimization: enabled Processed Change: false
+ deny, sequence 5 Invoked 0
+  Match clauses:
+  Set clauses:
+  Call clause:
+  Action:
+    Exit routemap
+ permit, sequence 10 Invoked 0
+  Match clauses:
+  Set clauses:
+  Call clause:
+  Action:
+    Exit routemap
+OSPF:
+route-map: OVS-FROM-TA Invoked: 0 Optimization: enabled Processed Change: false
+ deny, sequence 5 Invoked 0
+  Match clauses:
+  Set clauses:
+  Call clause:
+  Action:
+    Exit routemap
+ permit, sequence 10 Invoked 0
+  Match clauses:
+  Set clauses:
+  Call clause:
+  Action:
+    Exit routemap
+BGP:
+route-map: OVS-FROM-TA Invoked: 5 Optimization: enabled Processed Change: false
+ deny, sequence 5 Invoked 5
+  Match clauses:
+    rpki-extcommunity invalid
+  Set clauses:
+  Call clause:
+  Action:
+    Exit routemap
+ permit, sequence 10 Invoked 0
+  Match clauses:
+  Set clauses:
+  Call clause:
+  Action:
+    Exit routemap

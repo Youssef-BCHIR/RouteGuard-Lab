@@ -1,0 +1,15 @@
+PING 198.51.100.10 (198.51.100.10): 56 data bytes
+64 bytes from 198.51.100.10: seq=0 ttl=60 time=0.103 ms
+64 bytes from 198.51.100.10: seq=1 ttl=60 time=0.194 ms
+64 bytes from 198.51.100.10: seq=2 ttl=60 time=0.195 ms
+64 bytes from 198.51.100.10: seq=3 ttl=60 time=0.192 ms
+64 bytes from 198.51.100.10: seq=4 ttl=60 time=0.193 ms
+64 bytes from 198.51.100.10: seq=5 ttl=60 time=0.193 ms
+64 bytes from 198.51.100.10: seq=6 ttl=60 time=0.225 ms
+64 bytes from 198.51.100.10: seq=7 ttl=60 time=0.191 ms
+64 bytes from 198.51.100.10: seq=8 ttl=60 time=0.193 ms
+64 bytes from 198.51.100.10: seq=9 ttl=60 time=0.111 ms
+
+--- 198.51.100.10 ping statistics ---
+10 packets transmitted, 10 packets received, 0% packet loss
+round-trip min/avg/max = 0.103/0.179/0.225 ms

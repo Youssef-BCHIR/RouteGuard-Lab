@@ -1,0 +1,63 @@
+ZEBRA:
+route-map: ROV-IN Invoked: 0 Optimization: enabled Processed Change: false
+ deny, sequence 10 Invoked 0
+  Match clauses:
+  Set clauses:
+  Call clause:
+  Action:
+    Exit routemap
+ permit, sequence 20 Invoked 0
+  Match clauses:
+  Set clauses:
+  Call clause:
+  Action:
+    Exit routemap
+ permit, sequence 30 Invoked 0
+  Match clauses:
+  Set clauses:
+  Call clause:
+  Action:
+    Exit routemap
+OSPF:
+route-map: ROV-IN Invoked: 0 Optimization: enabled Processed Change: false
+ deny, sequence 10 Invoked 0
+  Match clauses:
+  Set clauses:
+  Call clause:
+  Action:
+    Exit routemap
+ permit, sequence 20 Invoked 0
+  Match clauses:
+  Set clauses:
+  Call clause:
+  Action:
+    Exit routemap
+ permit, sequence 30 Invoked 0
+  Match clauses:
+  Set clauses:
+  Call clause:
+  Action:
+    Exit routemap
+BGP:
+route-map: ROV-IN Invoked: 5 Optimization: enabled Processed Change: false
+ deny, sequence 10 Invoked 3
+  Match clauses:
+    rpki invalid
+  Set clauses:
+  Call clause:
+  Action:
+    Exit routemap
+ permit, sequence 20 Invoked 2
+  Match clauses:
+    rpki valid
+  Set clauses:
+  Call clause:
+  Action:
+    Exit routemap
+ permit, sequence 30 Invoked 0
+  Match clauses:
+    rpki notfound
+  Set clauses:
+  Call clause:
+  Action:
+    Exit routemap

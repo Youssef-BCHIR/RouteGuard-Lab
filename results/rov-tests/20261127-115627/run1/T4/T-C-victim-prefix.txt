@@ -1,0 +1,10 @@
+BGP routing table entry for 198.51.100.0/24, version 8
+Paths: (1 available, best #1, table default)
+  Advertised to non peer-group peers:
+  192.0.2.11
+  65010
+    10.0.0.1 (metric 10) from 10.0.0.1 (10.0.0.1)
+      Origin IGP, metric 0, localpref 200, valid, internal, best (First path received), rpki validation-state: valid
+      Community: 65020:100
+      Extended Community: OVS:valid
+      Last update: Fri Nov 27 10:59:15 2026

@@ -1,0 +1,9 @@
+ROUTER AS      PREFIX             AS_PATH                ORIGIN
+V-R   65010   198.51.100.0/24    <local>                65010
+T-V   65020   198.51.100.0/24    65010                  65010
+T-A   65020   -                  <local>                none
+T-C   65020   198.51.100.0/24    65010                  65010
+C-R   65040   198.51.100.0/24    65020 65010            65010
+-----
+routers hijacked : 0 / 5 (0%)
+ASes touched     : 0 / 3  ()

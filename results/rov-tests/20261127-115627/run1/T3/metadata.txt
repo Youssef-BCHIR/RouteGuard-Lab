@@ -1,0 +1,5 @@
+scenario: T3
+mode: B: OVS downstream (T-A permit + send-community extended rpki, T-C OVS-FROM-TA)
+description: A-R announces 198.51.100.0/25
+date: 2026-11-27T11:59:11+01:00
+active VRP scenario: ]

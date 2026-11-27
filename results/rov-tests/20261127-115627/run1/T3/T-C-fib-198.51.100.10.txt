@@ -1,0 +1,6 @@
+Routing entry for 198.51.100.0/24
+  Known via "bgp", distance 200, metric 0, best
+  Last update 00:01:26 ago
+    10.0.0.1 (recursive), weight 1
+  *   192.0.2.2, via eth2, weight 1
+
