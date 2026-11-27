@@ -1,0 +1,12 @@
+NAME                  CPU %     MEM USAGE / LIMIT
+rpki-routinator       0.01%     10.28MiB / 15.45GiB
+rpki-krill            0.09%     89.37MiB / 15.45GiB
+clab-projet-bgp-T-C   0.00%     29.32MiB / 15.45GiB
+clab-projet-bgp-H-A   0.00%     2.887MiB / 15.45GiB
+clab-projet-bgp-H-V   0.00%     1.664MiB / 15.45GiB
+clab-projet-bgp-H-C   0.00%     1.809MiB / 15.45GiB
+clab-projet-bgp-T-V   0.00%     30.71MiB / 15.45GiB
+clab-projet-bgp-A-R   0.00%     26.41MiB / 15.45GiB
+clab-projet-bgp-T-A   0.00%     28.9MiB / 15.45GiB
+clab-projet-bgp-V-R   0.00%     29.5MiB / 15.45GiB
+clab-projet-bgp-C-R   0.01%     42.77MiB / 15.45GiB

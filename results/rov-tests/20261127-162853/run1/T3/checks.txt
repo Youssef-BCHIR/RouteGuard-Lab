@@ -1,0 +1,11 @@
+FAIL T-A accepts the Invalid /25 on purpose (T3 only) got=no expected=yes
+FAIL T-C RECEIVED the /25 from T-A got=no expected=yes
+FAIL T-C received the OVS Invalid (deny 5 invoked: 0) got=no expected=yes
+PASS T-C did NOT keep the /25 got=no expected=no
+FAIL T-V RECEIVED the /25 from T-A got=no expected=yes
+FAIL T-V received the OVS Invalid (deny 5 invoked: 0) got=no expected=yes
+PASS T-V did NOT keep the /25 got=no expected=no
+PASS the /25 is not announced to V-R got=no expected=no
+PASS the /25 is not exported to the client C-R got=no expected=no
+FAIL client stays on the victim got=no expected=yes
+PASS no traffic reaches the attacker got=yes expected=yes

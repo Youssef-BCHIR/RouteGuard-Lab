@@ -1,0 +1,10 @@
+scenario: T3
+mode: B: OVS downstream (T-A permit + send-community extended rpki, OVS-FROM-TA on T-C and T-V)
+description: A-R announces 198.51.100.0/25
+prefix under test: 198.51.100.0/25
+date: 2026-11-27T16:29:42+01:00
+VRP on T-A for the victim prefix:
+Prefix                                   Prefix Length  Origin-AS
+198.51.100.0                                24 -  24   65010
+Number of IPv4 Prefixes: 2
+Number of IPv6 Prefixes: 0

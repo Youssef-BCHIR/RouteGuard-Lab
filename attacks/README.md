@@ -77,3 +77,46 @@ The default `attack.sh rtr-start` remains StayRTR with static JSON at
 reported as cryptographic RPKI validation. The Krill → Routinator service layer
 requires a verified TA/TAL and lab-reachable RTR handoff before changing the
 FRR cache endpoint.
+
+## ROV modes: enable, disable, reproduce
+
+Both modes are live vtysh changes (not saved). `containerlab destroy` + `deploy` restores the repo configs.
+
+**Mode A: ingress rejection on T-A (primary protection)**
+
+```bash
+./attacks/rov-modeA.sh enable     # ROV-IN inbound on T-A for A-R (refuses to run without VRPs)
+./attacks/rov-modeA.sh status     # RTR, VRPs, received vs accepted, route-map counters
+./attacks/rov-modeA.sh disable    # CUST-IN re-attached, ROV-IN removed
+```
+
+**Mode B: OVS downstream (separate T3 experiment)**
+
+```bash
+./attacks/rov-ovs.sh enable       # T-A permits Invalid + sends OVS; T-C AND T-V reject Invalid OVS
+./attacks/rov-ovs.sh status
+./attacks/rov-ovs.sh disable
+```
+
+T-V needs the same filter as T-C: T-A advertises the Invalid /25 to every iBGP peer, so with T-C alone
+T-V keeps it, forwards the client's traffic to the attacker and announces the /25 to V-R.
+
+**Reproduce the tests** (lab deployed, `setup-hosts.sh` done, RPKI service up, routers on Routinator):
+
+```bash
+./attacks/rov-tests.sh                  # T0-T4 + C1-C4, then restores the repo policy
+./attacks/rov-tests.sh T3               # only T3
+./attacks/rov-tests.sh C1 C2 C3 C4      # classification cases (C4 switches the ROA to maxLength 25, then restores it)
+REPS=3 ./attacks/rov-tests.sh           # repeat the series
+PCAP=1 ./attacks/rov-tests.sh T2        # also save PCAPs (sudo + tcpdump)
+```
+
+| ID | Case | Expected state | ROV-IN |
+|----|------|----------------|--------|
+| C1 | /24 originated by AS65030 (wrong origin) | Invalid | rejected |
+| C2 | /25 from AS65010, ROA maxLength 24 | Invalid | rejected |
+| C3 | 100.64.0.0/24, no covering ROA | NotFound | accepted |
+| C4 | /25 from AS65010, ROA maxLength 25 | Valid | accepted |
+
+Evidence: `results/rov-tests/<timestamp>/run<N>/<ID>/` (checks.txt, metadata, route details, route-maps,
+advertised-routes, FIB, measure.txt, cpu-ram.txt), plus `summary.csv` and `classification.csv`.

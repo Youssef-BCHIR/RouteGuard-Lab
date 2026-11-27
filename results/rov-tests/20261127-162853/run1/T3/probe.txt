@@ -1,0 +1,1 @@
+pings received by attacker H-A: 0 / by victim H-V: 0
