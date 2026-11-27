@@ -54,10 +54,10 @@ def show_topology(s: dict, event: str | None):
     data = dict(s, event=event, running=bool(event), pings=last_pings())
     html = TEMPLATE.replace("__DATA__", json.dumps(data))
     if hasattr(st, "iframe"):
-        st.iframe(html, height=520)
+        st.iframe(html, height=560)
     else:                                   # older Streamlit
         import streamlit.components.v1 as components
-        components.html(html, height=520)
+        components.html(html, height=560)
 
 
 def show_status(s: dict):

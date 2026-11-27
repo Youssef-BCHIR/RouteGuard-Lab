@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <style>
   body { margin: 0; background: transparent; font-family: "Source Sans Pro", Helvetica, Arial, sans-serif; }
-  svg { width: 100%; height: auto; display: block; }
+  svg { width: 100%; height: 100vh; display: block; }   /* scales to fit the frame */
   .muted { fill: #8b949e; font-size: 13px; }
   .link { stroke: #6e7681; stroke-width: 4; stroke-linecap: round; }
   .rpki-link { stroke: #3fb950; stroke-width: 2.5; stroke-dasharray: 6 6; animation: dash 1s linear infinite; }
@@ -24,7 +24,7 @@
 </style>
 </head>
 <body>
-<svg id="svg" viewBox="0 0 1000 480">
+<svg id="svg" viewBox="0 0 1000 560">
   <g id="boxes"></g><g id="links"></g><g id="flows"></g><g id="nodes"></g><g id="fx"></g>
 </svg>
 <script>
@@ -33,7 +33,9 @@ const NS = "http://www.w3.org/2000/svg";
 const C = { victim: "#4a9be0", transit: "#9e9e9e", secure: "#3fb950", attacker: "#e5484d",
             client: "#a77fd6", bgp: "#4a9be0", drop: "#9e9e9e" };
 const P = { "H-V": [80, 250], "V-R": [215, 250], "T-V": [370, 250], "T-A": [560, 140], "T-C": [560, 360],
-            "A-R": [740, 140], "H-A": [895, 140], "C-R": [740, 360], "H-C": [895, 360], "RPKI": [470, 250] };
+            "A-R": [740, 140], "H-A": [895, 140], "C-R": [740, 360], "H-C": [895, 360],
+            "Krill": [200, 500], "Routinator": [440, 500] };
+const W = {};   // node widths (filled by node())
 const LINKS = [["H-V","V-R"],["V-R","T-V"],["T-V","T-A"],["T-V","T-C"],["T-A","T-C"],["T-A","A-R"],
                ["A-R","H-A"],["T-C","C-R"],["C-R","H-C"]];
 const up = D.lab === "up", secure = D.protection === "on";
@@ -58,14 +60,22 @@ asBox(20, 195, 255, 110, C.victim, "AS65010 · victim");
 asBox(305, 85, 320, 330, secure ? C.secure : C.transit, "AS65020 · transit" + (secure ? " · 🛡 protected" : ""));
 asBox(665, 85, 315, 110, C.attacker, "AS65030 · attacker");
 asBox(665, 305, 315, 110, C.client, "AS65040 · client");
+if (showRpki) {
+  asBox(70, 445, 470, 95, C.secure, "RPKI service");
+  el("text", { x: 320, y: 476, class: "tag", fill: C.secure }, $("boxes"), "signed ROAs →");
+}
 
 for (const [a, b] of LINKS)
   el("line", { x1: P[a][0], y1: P[a][1], x2: P[b][0], y2: P[b][1], class: "link" }, $("links"));
-if (showRpki) for (const r of ["T-V", "T-A", "T-C"])
-  el("line", { x1: P.RPKI[0], y1: P.RPKI[1], x2: P[r][0], y2: P[r][1], class: "rpki-link" }, $("links"));
+if (showRpki) {
+  el("line", { x1: P.Krill[0], y1: P.Krill[1], x2: P.Routinator[0], y2: P.Routinator[1], class: "rpki-link" }, $("links"));
+  for (const r of ["T-V", "T-A", "T-C"])
+    el("line", { x1: P.Routinator[0], y1: P.Routinator[1], x2: P[r][0], y2: P[r][1], class: "rpki-link" }, $("links"));
+  el("text", { x: 600, y: 470, class: "tag", fill: C.secure }, $("boxes"), "RTR: VRPs to the routers");
+}
 
 function node(name, sub, fill, w) {
-  const [x, y] = P[name]; w = w || 96;
+  const [x, y] = P[name]; w = w || 96; W[name] = w;
   const g = el("g", { id: "n-" + name }, $("nodes"));
   el("rect", { x: x - w / 2, y: y - 24, width: w, height: 48, rx: 12, fill, class: "node-box" }, g);
   el("text", { x, y: sub ? y - 2 : y + 5, class: "node-name" }, g, name);
@@ -80,7 +90,10 @@ node("A-R", attacking ? "announces /25" : "", attacking ? "#ff8a8a" : "#f4c7c3")
 node("H-A", "fake 198.51.100.10", attacking ? "#ff8a8a" : "#f4c7c3", 140);
 node("C-R", "", "#e4d9ef");
 node("H-C", "203.0.113.10", "#e4d9ef", 120);
-if (showRpki) node("RPKI", "Routinator", "#e8f5e9", 92);
+if (showRpki) {
+  node("Krill", "signs the ROAs", "#e8f5e9", 130);
+  node("Routinator", "validates them", "#e8f5e9", 140);
+}
 if (!up) $("nodes").setAttribute("class", "down"), $("links").setAttribute("class", "down");
 
 // ping counters of the last traffic test
@@ -92,13 +105,13 @@ for (const h of ["H-V", "H-A"]) if (D.pings && D.pings[h] !== undefined) {
 
 // hijack route status on the attacker link
 if (up && attacking) {
-  const mx = (P["T-A"][0] + P["A-R"][0]) / 2, my = P["T-A"][1] - 14;
-  if (D.hijack === "rejected") {
-    el("text", { x: mx, y: my, class: "tag", fill: C.attacker }, $("nodes"), "198.51.100.0/25");
-    el("text", { x: P["T-A"][0], y: P["T-A"][1] - 36, class: "tag", fill: C.attacker }, $("nodes"), "✖ RPKI invalid → dropped");
-  } else {
-    el("text", { x: mx, y: my, class: "tag", fill: C.attacker }, $("nodes"), "198.51.100.0/25 ✔ accepted");
-  }
+  // one line above the boxes, so it never overlaps a node or an AS title
+  const txt = D.hijack === "rejected" ? "A-R → T-A: 198.51.100.0/25  ✖ RPKI invalid → dropped"
+                                      : "A-R → T-A: 198.51.100.0/25  ✔ accepted";
+  el("text", { x: 650, y: 66, class: "tag", "font-size": 14, fill: C.attacker }, $("nodes"), txt);
+  if (D.hijack === "rejected")
+    el("text", { x: P["T-A"][0] + 62, y: P["T-A"][1] + 5, class: "tag", "font-size": 18, fill: C.attacker },
+       $("nodes"), "✖");
 }
 
 // ---------------------------------------------------------------- animation helpers
@@ -150,8 +163,10 @@ const EVENTS = {
   attack:  () => spread([[["A-R","T-A"]], [["T-A","T-V"],["T-A","T-C"]], [["T-V","V-R"],["T-C","C-R"]]],
                         C.attacker, "BGP 198.51.100.0/25", secure ? "T-A" : null),
   secure:  async () => {
-    flash("RPKI", C.secure, "ROA: 198.51.100.0/24 → AS65010 only");
-    await Promise.all(["T-V","T-A","T-C"].map(r => travel([P.RPKI, P[r]], C.secure, { label: "VRP", speed: 160 })
+    flash("Krill", C.secure, "ROA: 198.51.100.0/24 → AS65010 only");
+    await travel([P.Krill, P.Routinator], C.secure, { label: "signed ROA", speed: 160 });
+    flash("Routinator", C.secure, "signature OK → VRP");
+    await Promise.all(["T-V","T-A","T-C"].map(r => travel([P.Routinator, P[r]], C.secure, { label: "VRP", speed: 200 })
                                                 .then(() => flash(r, C.secure, "🛡 ROV on"))));
   },
   clear:   () => spread([[["A-R","T-A"]], [["T-A","T-V"],["T-A","T-C"]]], C.drop, "withdraw /25"),
@@ -179,11 +194,12 @@ async function traffic() {
                    "stroke-linecap": "round" }, $("links"));
   if (!dropped) {
     const [x, y] = P[dest];
-    el("rect", { x: x - 76, y: y - 30, width: 152, height: 60, rx: 14, stroke: color, class: "glow" }, $("nodes"));
+    const w = W[dest] + 12;
+    el("rect", { x: x - w / 2, y: y - 30, width: w, height: 60, rx: 15, stroke: color, class: "glow" }, $("nodes"));
   }
   const msg = dropped ? "traffic is dropped" :
               dest === "H-A" ? "⚠ the ATTACKER receives the client's traffic" : "✔ the traffic reaches the real victim";
-  el("text", { x: 500, y: 462, "text-anchor": "middle", "font-size": 17, "font-weight": 700, fill: color },
+  el("text", { x: 785, y: 515, "text-anchor": "middle", "font-size": 17, "font-weight": 700, fill: color },
      $("nodes"), msg);
   el("text", { x: P["H-C"][0], y: P["H-C"][1] + 44, class: "badge", fill: C.client }, $("nodes"), "ping → 198.51.100.10");
 
