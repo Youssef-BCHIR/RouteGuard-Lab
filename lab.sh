@@ -33,7 +33,7 @@ need_lab() {
   return 0
 }
 soft_in() { for r in "${TRANSIT[@]}"; do vty "$r" -c "clear bgp ipv4 unicast * soft in" >/dev/null; done; }
-protected() { vty T-A -c "show running-config" 2>/dev/null | grep -q "neighbor ${PEER[T-A]} route-map CUST-IN in"; }
+protected() { vty T-A -c "show running-config" 2>/dev/null | grep -qE "neighbor ${PEER[T-A]} route-map (ROV-IN|ROV-OVS) in"; }
 
 # ---------------------------------------------------------------- step 1
 deploy() {
@@ -95,12 +95,7 @@ secure() {
 
 unsecure() {
   need_lab
-  for r in "${TRANSIT[@]}"; do
-    vty "$r" -c "conf t" -c "router bgp 65020" -c "address-family ipv4 unicast" -c "no neighbor ${PEER[$r]} route-map CUST-IN in" >/dev/null
-    vty "$r" -c "conf t" -c "router bgp 65020" -c "address-family ipv4 unicast" -c "no neighbor ${PEER[$r]} maximum-prefix 5" >/dev/null
-    echo "$r: protection off"
-  done
-  soft_in
+  ctl unsecure >/dev/null && echo "protection off on T-V, T-A, T-C: no ROV filtering and no RPKI validation"
 }
 
 # ---------------------------------------------------------------- checks
@@ -200,14 +195,42 @@ destroy() {
   containerlab destroy -t "$TOPO" --cleanup
 }
 
+# richer operations delegated to the Python controller (report section 4.4)
+ctl() { command -v python3 >/dev/null || die "python3 is required for '$1'"; python3 -m controller "$@"; }
+
 case "${1:-}" in
   deploy)   deploy ;;
-  attack)   attack ;;
+  attack)   shift; [ -n "${1:-}" ] && ctl attack "$1" || attack ;;   # attack [type]
   secure)   secure ;;
   check)    check ;;
   clear)    clear_attack ;;
   unsecure) unsecure ;;
   state)    state ;;
   destroy)  destroy ;;
-  *)        sed -n '2,14p' "$0"; exit 1 ;;
+  # --- controller-backed commands ---
+  scenario)    shift; ctl scenario "$@" ;;        # scenario T0|T1|T2|T3|T4
+  repeat)      shift; ctl repeat "$@" ;;          # repeat T2 -n 5  (warm-up + statistics)
+  campaign)    shift; ctl campaign "$@" ;;        # campaign -n 3   (every scenario)
+  rov-mode)    shift; ctl rov-mode "$@" ;;         # rov-mode disabled|ingress_reject|ovs_downstream
+  classify)    ctl classify ;;                     # C1-C4 classification tests
+  preconditions) shift; ctl preconditions "$@" ;;
+  route)       shift; ctl route "$@" ;;            # route <router> <prefix>
+  probe)       shift; ctl probe "$@" ;;
+  attacks)     ctl attacks ;;                      # list attack types
+  withdraw)    shift; ctl withdraw "$@" ;;
+  gui)         exec ./gui/run.sh ;;
+  test)        python3 tests/test_rov.py ;;
+  *)        sed -n '2,14p' "$0"
+            echo
+            echo "Advanced (Python controller):"
+            echo "  ./lab.sh scenario T0|T1|T2|T3|T4   run a full scenario + export evidence"
+            echo "  ./lab.sh rov-mode <mode>           disabled | ingress_reject | ovs_downstream"
+            echo "  ./lab.sh attack <type>             subprefix | exact | subprefix-spoof | origin-spoof"
+            echo "  ./lab.sh repeat T2 -n 5            warm-up + 5 runs + mean/median/stdev"
+            echo "  ./lab.sh campaign -n 3             every scenario, 3 runs each"
+            echo "  ./lab.sh classify                  run the C1-C4 classification tests"
+            echo "  ./lab.sh attacks                   list the attack types"
+            echo "  ./lab.sh test                      run the unit tests"
+            echo "  ./lab.sh gui                       start the Streamlit control panel"
+            exit 1 ;;
 esac

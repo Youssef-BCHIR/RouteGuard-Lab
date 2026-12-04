@@ -6,4 +6,12 @@ rpki/state/
 
 # Python / GUI
 __pycache__/
+*.pyc
 gui/.venv/
+
+# Generated per-run evidence (keep the folder, not its contents)
+results/*
+!results/.gitkeep
+
+# Per-run captures (the sample PCAPs stay tracked)
+captures/T[0-4]-*.pcap
