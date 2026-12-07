@@ -36,13 +36,13 @@ Support : `Pitch-RPKI-ROV.pptx` (6 diapositives ; le texte ci-dessous est aussi 
 
 ## Diapositive 4 — Interface graphique (1/2) · 1:25 – 1:55 (30 s)
 
-*À l'écran : Captures GUI n°1 et n°2.*
+*À l'écran : Capture de la vue globale (gauche), puis du panneau ① ② ③ (droite).*
 
 > Pour rendre tout cela compréhensible, nous avons développé une interface web avec Streamlit. Un bandeau répond à une seule question : le trafic du client arrive-t-il chez la victime ou chez l'attaquant ? La topologie est animée : les paquets suivent les vraies tables de routage. À droite, trois étapes : choisir la protection, lancer une attaque, vérifier le trafic. Tout se lance avec une seule commande : gui/run.sh.
 
 ## Diapositive 5 — Interface graphique (2/2) · 1:55 – 2:20 (25 s)
 
-*À l'écran : Captures GUI n°3, n°4, n°5, de gauche à droite.*
+*À l'écran : Grille 2×2 : Aucune (rouge) → Mode A (vert) → Mode B (vert) → Détails techniques.*
 
 > Sans protection, le bandeau est rouge : détourné. On active le mode A : T-A classe l'annonce Invalid et la rejette dès l'entrée, le bandeau passe au vert. En mode B, la route est marquée puis rejetée plus loin, sur T-C. Les détails affichent l'état Valid, Invalid ou NotFound de chaque annonce.
 
@@ -54,18 +54,18 @@ Support : `Pitch-RPKI-ROV.pptx` (6 diapositives ; le texte ci-dessous est aussi 
 
 ---
 
-## Captures d'écran de l'interface à insérer (diapositives 4 et 5)
+## Captures d'écran intégrées (diapositives 4 et 5)
 
-Lancer `./gui/run.sh` (WSL/Linux), ouvrir http://localhost:8501, onglet « 🎮 Laboratoire », laboratoire démarré.
-Remplacer chaque encadré pointillé par la capture correspondante (clic droit sur l'encadré → supprimer, puis Insertion → Image, même taille).
+Captures réelles de l'interface (`./gui/run.sh`, onglet « 🎮 Laboratoire »), prises sur le laboratoire déployé, avec l'attaque « Sous-préfixe /25 » active :
 
-| Encadré | Diapositive | Quoi capturer |
+| Diapositive | Capture | État montré |
 |---|---|---|
-| Capture GUI n°1 — Vue globale | 4 | Haut de page (pastilles + bandeau) et topologie animée, en mode A, attaque lancée |
-| Capture GUI n°2 — Panneau de pilotage | 4 | Colonne de droite : ① Protection du transit, ② Attaque, ③ Vérifier le trafic du client |
-| Capture GUI n°3 | 5 | ① « Aucune » + ② « Sous-préfixe /25 » lancée : bandeau rouge 🚨 DÉTOURNÉ, résultat du test « ATTACKER H-A » |
-| Capture GUI n°4 | 5 | ① « Mode A · rejet à l'entrée » : bandeau vert ✅ EN SÉCURITÉ, ✖ sur T-A dans la topologie |
-| Capture GUI n°5 | 5 | Panneau « 🔎 Détails techniques » déplié : état RPKI de l'annonce à T-A (Invalid, rejetée) et VRP reçus |
+| 4 | Vue globale | Mode A : bandeau ✅ EN SÉCURITÉ, ✖ sur T-A, test « 5/5 pings reçus par la victime (H-V) » |
+| 4 | Panneau de pilotage | ① Protection du transit · ② Attaque · ③ Vérifier le trafic du client |
+| 5 | Aucune | bandeau 🚨 DÉTOURNÉ, « A-R annonce 198.51.100.0/25 ✓ acceptée », 5/5 pings chez H-A |
+| 5 | Mode A | ✖ sur T-A : « RPKI Invalid — rejetée par T-A » |
+| 5 | Mode B | T-A « marque OVS », ✖ sur T-C : « rejetée par T-C (OVS) » |
+| 5 | Détails techniques | /25 · AS_PATH 65030 · Invalid (calculé par FRR) · rejetée ; VRP reçus par T-A |
 
 ## Conseils d'enregistrement
 - Répéter avec un chronomètre : viser 2 min 50 s ; ne jamais dépasser 3 min 00.
