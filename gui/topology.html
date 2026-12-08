@@ -62,13 +62,13 @@ function asBox(x, y, w, h, color, label) {
   el("rect", { x, y, width: w, height: h, rx: 16, class: "as-box", stroke: color }, $("boxes"));
   el("text", { x: x + 14, y: y + 22, class: "as-label", fill: color }, $("boxes"), label);
 }
-asBox(20, 195, 255, 110, C.victim, "AS65010 · victime");
+asBox(20, 195, 255, 110, C.victim, "AS65010 · victim");
 asBox(305, 85, 320, 330, secure ? C.secure : C.transit, "AS65020 · transit" + (secure ? (modeB ? " · 🛡 mode B" : " · 🛡 mode A") : ""));
-asBox(665, 85, 315, 110, C.attacker, "AS65030 · attaquant");
+asBox(665, 85, 315, 110, C.attacker, "AS65030 · attacker");
 asBox(665, 305, 315, 110, C.client, "AS65040 · client");
 if (showRpki) {
-  asBox(70, 445, 470, 95, C.secure, "service RPKI");
-  el("text", { x: 320, y: 476, class: "tag", fill: C.secure }, $("boxes"), "ROA signées →");
+  asBox(70, 445, 470, 95, C.secure, "RPKI service");
+  el("text", { x: 320, y: 476, class: "tag", fill: C.secure }, $("boxes"), "signed ROAs →");
 }
 
 for (const [a, b] of LINKS)
@@ -77,7 +77,7 @@ if (showRpki) {
   el("line", { x1: P.Krill[0], y1: P.Krill[1], x2: P.Routinator[0], y2: P.Routinator[1], class: "rpki-link" }, $("links"));
   for (const r of ["T-V", "T-A", "T-C"])
     el("line", { x1: P.Routinator[0], y1: P.Routinator[1], x2: P[r][0], y2: P[r][1], class: "rpki-link" }, $("links"));
-  el("text", { x: 600, y: 470, class: "tag", fill: C.secure }, $("boxes"), "RTR : VRP vers les routeurs");
+  el("text", { x: 600, y: 470, class: "tag", fill: C.secure }, $("boxes"), "RTR: VRPs to the routers");
 }
 
 function node(name, sub, fill, w) {
@@ -92,14 +92,14 @@ const attacking = attackOn;
 node("H-V", "198.51.100.10", "#d6e9f8", 120);
 node("V-R", "", "#aed0ee");
 const filt = secure ? (modeB ? ["T-V", "T-C"] : ["T-V", "T-A", "T-C"]) : [];
-for (const r of ["T-V", "T-A", "T-C"]) node(r, filt.includes(r) ? "🛡 ROV" : (secure && r === "T-A" ? "marque OVS" : ""), secure ? "#c8ecd0" : "#dff0d8");
-node("A-R", attacking ? "annonce /" + APFX.split("/")[1] : "", attacking ? "#ff8a8a" : "#f4c7c3");
-node("H-A", "faux 198.51.100.10", attacking ? "#ff8a8a" : "#f4c7c3", 140);
+for (const r of ["T-V", "T-A", "T-C"]) node(r, filt.includes(r) ? "🛡 ROV" : (secure && r === "T-A" ? "tags OVS" : ""), secure ? "#c8ecd0" : "#dff0d8");
+node("A-R", attacking ? "announces /" + APFX.split("/")[1] : "", attacking ? "#ff8a8a" : "#f4c7c3");
+node("H-A", "fake 198.51.100.10", attacking ? "#ff8a8a" : "#f4c7c3", 140);
 node("C-R", "", "#e4d9ef");
 node("H-C", "203.0.113.10", "#e4d9ef", 120);
 if (showRpki) {
-  node("Krill", "signe les ROA", "#e8f5e9", 130);
-  node("Routinator", "les valide", "#e8f5e9", 140);
+  node("Krill", "signs the ROAs", "#e8f5e9", 130);
+  node("Routinator", "validates them", "#e8f5e9", 140);
 }
 if (!up) $("nodes").setAttribute("class", "down"), $("links").setAttribute("class", "down");
 
@@ -107,15 +107,15 @@ if (!up) $("nodes").setAttribute("class", "down"), $("links").setAttribute("clas
 for (const h of ["H-V", "H-A"]) if (D.pings && D.pings[h] !== undefined) {
   const [x, y] = P[h]; const n = D.pings[h];
   el("text", { x, y: y + 44, class: "badge", fill: n > 0 ? (h === "H-A" ? C.attacker : C.victim) : "#8b949e" },
-     $("nodes"), `dernier test : ${n}/5 pings`);
+     $("nodes"), `last test: ${n}/5 pings`);
 }
 
 // hijack route status on the attacker link
 if (up && attacking) {
   // one line above the boxes, so it never overlaps a node or an AS title
-  const where = modeB ? "rejetée par T-C (OVS)" : "rejetée par T-A";
-  const txt = D.hijack === "rejected" ? `A-R annonce ${APFX}  ✖ RPKI Invalid → ${where}`
-                                      : `A-R annonce ${APFX}  ✔ acceptée`;
+  const where = modeB ? "rejected by T-C (OVS)" : "rejected by T-A";
+  const txt = D.hijack === "rejected" ? `A-R announces ${APFX}  ✖ RPKI Invalid → ${where}`
+                                      : `A-R announces ${APFX}  ✔ accepted`;
   el("text", { x: 650, y: 66, class: "tag", "font-size": 14, fill: C.attacker }, $("nodes"), txt);
   if (D.hijack === "rejected")
     for (const r of (modeB ? ["T-C"] : ["T-A"]))
@@ -163,7 +163,7 @@ async function spread(levels, color, label, stops) {   // BGP update spreading r
     if (!todo.length) return;
     await Promise.all(todo.map(async ([a, b]) => {
       await travel([P[a], P[b]], color, { label, speed: 260, r: 8 });
-      if (stops.includes(b)) { flash(b, C.attacker, "✖ Invalid → rejetée"); blocked.add(b); }
+      if (stops.includes(b)) { flash(b, C.attacker, "✖ Invalid → rejected"); blocked.add(b); }
       else flash(b, color);
     }));
   }
@@ -177,14 +177,14 @@ const EVENTS = {
                         C.attacker, "BGP " + APFX,
                         D.hijack === "rejected" ? (modeB ? ["T-V", "T-C"] : ["T-A"]) : []),
   secure:  async () => {
-    flash("Krill", C.secure, "ROA : 198.51.100.0/24 → AS65010 seulement");
-    await travel([P.Krill, P.Routinator], C.secure, { label: "ROA signée", speed: 160 });
+    flash("Krill", C.secure, "ROA: 198.51.100.0/24 → AS65010 only");
+    await travel([P.Krill, P.Routinator], C.secure, { label: "signed ROA", speed: 160 });
     flash("Routinator", C.secure, "signature OK → VRP");
     await Promise.all(["T-V","T-A","T-C"].map(r => travel([P.Routinator, P[r]], C.secure, { label: "VRP", speed: 200 })
                                                 .then(() => flash(r, C.secure, "🛡 ROV actif"))));
   },
-  clear:   () => spread([[["A-R","T-A"]], [["T-A","T-V"],["T-A","T-C"]]], C.drop, "retrait " + APFX),
-  unsecure: async () => { for (const r of ["T-V","T-A","T-C"]) flash(r, C.drop, "ROV désactivé"); },
+  clear:   () => spread([[["A-R","T-A"]], [["T-A","T-V"],["T-A","T-C"]]], C.drop, "withdraw " + APFX),
+  unsecure: async () => { for (const r of ["T-V","T-A","T-C"]) flash(r, C.drop, "ROV off"); },
   check:   async () => flash("H-C", C.client, "5 pings"),
 };
 
@@ -211,8 +211,8 @@ async function traffic() {
     const w = W[dest] + 12;
     el("rect", { x: x - w / 2, y: y - 30, width: w, height: 60, rx: 15, stroke: color, class: "glow" }, $("nodes"));
   }
-  const msg = dropped ? "le trafic est perdu" :
-              dest === "H-A" ? "⚠ l'ATTAQUANT reçoit le trafic du client" : "✔ le trafic arrive chez la vraie victime";
+  const msg = dropped ? "the traffic is lost" :
+              dest === "H-A" ? "⚠ the ATTACKER receives the client's traffic" : "✔ traffic reaches the real victim";
   el("text", { x: 785, y: 515, "text-anchor": "middle", "font-size": 17, "font-weight": 700, fill: color },
      $("nodes"), msg);
   el("text", { x: P["H-C"][0], y: P["H-C"][1] + 44, class: "badge", fill: C.client }, $("nodes"), "ping → 198.51.100.10");
@@ -224,8 +224,8 @@ async function traffic() {
 }
 
 el("text", { x: 20, y: 30, class: "muted" }, $("boxes"),
-   up ? "En direct : les paquets suivent les vraies tables de routage des routeurs"
-      : (D.event === "deploy" ? "Déploiement…" : "Laboratoire arrêté"));
+   up ? "Live: packets follow the routers' real routing tables"
+      : (D.event === "deploy" ? "Deploying…" : "Lab stopped"));
 traffic();
 loopEvent();
 </script>
