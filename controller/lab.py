@@ -194,6 +194,22 @@ class Lab:
         best = next((p for p in paths if (p.get("bestpath", {}) or {}).get("overall")), paths[0])
         return self._route_from_json(data.get("prefix", address), best)
 
+    def installed_route_to(self, router: str, address: str) -> RouteBGP | None:
+        """BGP route behind the prefix the router actually installed for ``address``.
+
+        ``show bgp ipv4 unicast <address>`` stops at the most specific BGP node, even
+        an empty one: with soft-reconfiguration inbound, a /25 rejected by ROV leaves
+        such a node and the lookup returns nothing although the /24 is installed.
+        Zebra's longest match gives the prefix really used for forwarding; its BGP
+        entry is then read by exact prefix. Display only: the timing metrics keep
+        ``best_route_to`` so that new runs stay comparable with recorded ones.
+        """
+        rib = self.vtysh_json(router, f"show ip route {address} json")
+        prefix = next(iter(rib), None) if isinstance(rib, dict) else None
+        if not prefix:
+            return None
+        return self.table_route(router, prefix)
+
     def received_routes(self, router: str, peer_ip: str) -> list[RouteBGP]:
         """Routes received from a neighbour (pre-policy, needs soft-reconfiguration).
 

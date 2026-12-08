@@ -157,7 +157,7 @@ class Controller:
     def route_snapshot(self) -> dict[str, list[dict]]:
         out = {}
         for r in ROUTERS:
-            route = self.lab.best_route_to(r, VICTIM_IP)
+            route = self.lab.installed_route_to(r, VICTIM_IP)
             out[r] = [] if route is None else [{
                 "prefix": route.prefix, "as_path": route.as_path_str(),
                 "rpki_state": route.rpki_state.value, "to_attacker": ATTACKER_AS in route.as_path}]
