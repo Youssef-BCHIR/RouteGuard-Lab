@@ -1,0 +1,379 @@
+{
+ "started": "2026-12-08T10:55:48.862978+01:00",
+ "revision": "nogit+cfg-2f55f734b9",
+ "setup": "ovs_downstream, then 'no neighbor <ibgp> route-map OVS-IN in' on T-V only",
+ "runs": [
+  {
+   "variant": "ovs_complet",
+   "rep": 1,
+   "clean_before": true,
+   "T-V_has_OVS-IN": true,
+   "ovs_at_T-V": "OVS:invalid",
+   "ovs_at_T-C": "OVS:invalid",
+   "best_T-V": null,
+   "best_T-A": "198.51.100.0/25 [65030]",
+   "best_T-C": null,
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "victim"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "V-R",
+    "H-V"
+   ]
+  },
+  {
+   "variant": "ovs_complet",
+   "rep": 2,
+   "clean_before": true,
+   "T-V_has_OVS-IN": true,
+   "ovs_at_T-V": "OVS:invalid",
+   "ovs_at_T-C": "OVS:invalid",
+   "best_T-V": null,
+   "best_T-A": "198.51.100.0/25 [65030]",
+   "best_T-C": null,
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "victim"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "V-R",
+    "H-V"
+   ]
+  },
+  {
+   "variant": "ovs_complet",
+   "rep": 3,
+   "clean_before": true,
+   "T-V_has_OVS-IN": true,
+   "ovs_at_T-V": "OVS:invalid",
+   "ovs_at_T-C": "OVS:invalid",
+   "best_T-V": null,
+   "best_T-A": "198.51.100.0/25 [65030]",
+   "best_T-C": null,
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "victim"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "V-R",
+    "H-V"
+   ]
+  },
+  {
+   "variant": "sans_OVS-IN_sur_T-V",
+   "rep": 1,
+   "clean_before": true,
+   "T-V_has_OVS-IN": false,
+   "ovs_at_T-V": "OVS:invalid",
+   "ovs_at_T-C": "OVS:invalid",
+   "best_T-V": "198.51.100.0/25 [65030]",
+   "best_T-A": "198.51.100.0/25 [65030]",
+   "best_T-C": null,
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "attacker"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "T-A",
+    "A-R",
+    "H-A"
+   ]
+  },
+  {
+   "variant": "sans_OVS-IN_sur_T-V",
+   "rep": 2,
+   "clean_before": true,
+   "T-V_has_OVS-IN": false,
+   "ovs_at_T-V": "OVS:invalid",
+   "ovs_at_T-C": "OVS:invalid",
+   "best_T-V": "198.51.100.0/25 [65030]",
+   "best_T-A": "198.51.100.0/25 [65030]",
+   "best_T-C": null,
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "attacker"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "T-A",
+    "A-R",
+    "H-A"
+   ]
+  },
+  {
+   "variant": "sans_OVS-IN_sur_T-V",
+   "rep": 3,
+   "clean_before": true,
+   "T-V_has_OVS-IN": false,
+   "ovs_at_T-V": "OVS:invalid",
+   "ovs_at_T-C": "OVS:invalid",
+   "best_T-V": "198.51.100.0/25 [65030]",
+   "best_T-A": "198.51.100.0/25 [65030]",
+   "best_T-C": null,
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "attacker"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "T-A",
+    "A-R",
+    "H-A"
+   ]
+  }
+ ],
+ "preconditions": {
+  "ovs_complet": {
+   "passed": true,
+   "checks": [
+    {
+     "name": "lab running",
+     "ok": true,
+     "detail": "containers up and bgpd answering"
+    },
+    {
+     "name": "eBGP T-V<->192.0.2.6",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "eBGP T-A<->192.0.2.9",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "eBGP T-C<->192.0.2.11",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "iBGP T-V->10.0.0.2",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "iBGP T-V->10.0.0.3",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "iBGP T-A->10.0.0.1",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "iBGP T-A->10.0.0.3",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "iBGP T-C->10.0.0.1",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "iBGP T-C->10.0.0.2",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "OSPF T-V",
+     "ok": true,
+     "detail": "all neighbours Full"
+    },
+    {
+     "name": "OSPF T-A",
+     "ok": true,
+     "detail": "all neighbours Full"
+    },
+    {
+     "name": "OSPF T-C",
+     "ok": true,
+     "detail": "all neighbours Full"
+    },
+    {
+     "name": "clocks synchronised",
+     "ok": true,
+     "detail": "max skew 0.0 s"
+    },
+    {
+     "name": "legit /24 at client",
+     "ok": true,
+     "detail": "path 65020 65010"
+    },
+    {
+     "name": "RTR T-V",
+     "ok": true,
+     "detail": "cache connected"
+    },
+    {
+     "name": "RTR T-A",
+     "ok": true,
+     "detail": "cache connected"
+    },
+    {
+     "name": "VRP present",
+     "ok": true,
+     "detail": "198.51.100.0/24 AS65010 maxLength 24"
+    },
+    {
+     "name": "legit /24 Valid",
+     "ok": true,
+     "detail": "state=valid, path=65010"
+    },
+    {
+     "name": "client -> victim before attack",
+     "ok": true,
+     "detail": "reached=victim, loss 0.0%"
+    }
+   ]
+  },
+  "sans_OVS-IN_sur_T-V": {
+   "passed": true,
+   "checks": [
+    {
+     "name": "lab running",
+     "ok": true,
+     "detail": "containers up and bgpd answering"
+    },
+    {
+     "name": "eBGP T-V<->192.0.2.6",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "eBGP T-A<->192.0.2.9",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "eBGP T-C<->192.0.2.11",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "iBGP T-V->10.0.0.2",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "iBGP T-V->10.0.0.3",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "iBGP T-A->10.0.0.1",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "iBGP T-A->10.0.0.3",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "iBGP T-C->10.0.0.1",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "iBGP T-C->10.0.0.2",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "OSPF T-V",
+     "ok": true,
+     "detail": "all neighbours Full"
+    },
+    {
+     "name": "OSPF T-A",
+     "ok": true,
+     "detail": "all neighbours Full"
+    },
+    {
+     "name": "OSPF T-C",
+     "ok": true,
+     "detail": "all neighbours Full"
+    },
+    {
+     "name": "clocks synchronised",
+     "ok": true,
+     "detail": "max skew 0.0 s"
+    },
+    {
+     "name": "legit /24 at client",
+     "ok": true,
+     "detail": "path 65020 65010"
+    },
+    {
+     "name": "RTR T-V",
+     "ok": true,
+     "detail": "cache connected"
+    },
+    {
+     "name": "RTR T-A",
+     "ok": true,
+     "detail": "cache connected"
+    },
+    {
+     "name": "VRP present",
+     "ok": true,
+     "detail": "198.51.100.0/24 AS65010 maxLength 24"
+    },
+    {
+     "name": "legit /24 Valid",
+     "ok": true,
+     "detail": "state=valid, path=65010"
+    },
+    {
+     "name": "client -> victim before attack",
+     "ok": true,
+     "detail": "reached=victim, loss 0.0%"
+    }
+   ]
+  }
+ },
+ "finished": "2026-12-08T10:57:45.633041+01:00"
+}

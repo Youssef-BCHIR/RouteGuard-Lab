@@ -1,0 +1,1745 @@
+{
+ "started": "2026-12-08T10:46:35.683597+01:00",
+ "revision": "nogit+cfg-2f55f734b9",
+ "n_per_cell": 3,
+ "cells": [
+  {
+   "protection": "none",
+   "attack": "subprefix",
+   "prefix": "198.51.100.0/25",
+   "rep": 1,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/25",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65030,
+    "as_path": "65030",
+    "rpki_state": "notfound",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": true,
+    "in_table": true,
+    "dropped_by_rov": false
+   },
+   "ovs_at_T-C": null,
+   "ovs_at_T-V": null,
+   "best_T-V": "198.51.100.0/25 [65030]",
+   "best_T-A": "198.51.100.0/25 [65030]",
+   "best_T-C": "198.51.100.0/25 [65030]",
+   "best_C-R": "198.51.100.0/25 [65020 65030]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "attacker"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-A",
+    "A-R",
+    "H-A"
+   ]
+  },
+  {
+   "protection": "none",
+   "attack": "subprefix",
+   "prefix": "198.51.100.0/25",
+   "rep": 2,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/25",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65030,
+    "as_path": "65030",
+    "rpki_state": "notfound",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": true,
+    "in_table": true,
+    "dropped_by_rov": false
+   },
+   "ovs_at_T-C": null,
+   "ovs_at_T-V": null,
+   "best_T-V": "198.51.100.0/25 [65030]",
+   "best_T-A": "198.51.100.0/25 [65030]",
+   "best_T-C": "198.51.100.0/25 [65030]",
+   "best_C-R": "198.51.100.0/25 [65020 65030]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "attacker"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-A",
+    "A-R",
+    "H-A"
+   ]
+  },
+  {
+   "protection": "none",
+   "attack": "subprefix",
+   "prefix": "198.51.100.0/25",
+   "rep": 3,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/25",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65030,
+    "as_path": "65030",
+    "rpki_state": "notfound",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": true,
+    "in_table": true,
+    "dropped_by_rov": false
+   },
+   "ovs_at_T-C": null,
+   "ovs_at_T-V": null,
+   "best_T-V": "198.51.100.0/25 [65030]",
+   "best_T-A": "198.51.100.0/25 [65030]",
+   "best_T-C": "198.51.100.0/25 [65030]",
+   "best_C-R": "198.51.100.0/25 [65020 65030]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "attacker"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-A",
+    "A-R",
+    "H-A"
+   ]
+  },
+  {
+   "protection": "none",
+   "attack": "exact",
+   "prefix": "198.51.100.0/24",
+   "rep": 1,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/24",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65030,
+    "as_path": "65030",
+    "rpki_state": "notfound",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": true,
+    "in_table": true,
+    "dropped_by_rov": false
+   },
+   "ovs_at_T-C": null,
+   "ovs_at_T-V": null,
+   "best_T-V": "198.51.100.0/24 [65010]",
+   "best_T-A": "198.51.100.0/24 [65030]",
+   "best_T-C": "198.51.100.0/24 [65010]",
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "victim"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "V-R",
+    "H-V"
+   ]
+  },
+  {
+   "protection": "none",
+   "attack": "exact",
+   "prefix": "198.51.100.0/24",
+   "rep": 2,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/24",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65030,
+    "as_path": "65030",
+    "rpki_state": "notfound",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": true,
+    "in_table": true,
+    "dropped_by_rov": false
+   },
+   "ovs_at_T-C": null,
+   "ovs_at_T-V": null,
+   "best_T-V": "198.51.100.0/24 [65010]",
+   "best_T-A": "198.51.100.0/24 [65030]",
+   "best_T-C": "198.51.100.0/24 [65010]",
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "victim"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "V-R",
+    "H-V"
+   ]
+  },
+  {
+   "protection": "none",
+   "attack": "exact",
+   "prefix": "198.51.100.0/24",
+   "rep": 3,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/24",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65030,
+    "as_path": "65030",
+    "rpki_state": "notfound",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": true,
+    "in_table": true,
+    "dropped_by_rov": false
+   },
+   "ovs_at_T-C": null,
+   "ovs_at_T-V": null,
+   "best_T-V": "198.51.100.0/24 [65010]",
+   "best_T-A": "198.51.100.0/24 [65030]",
+   "best_T-C": "198.51.100.0/24 [65010]",
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "victim"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "V-R",
+    "H-V"
+   ]
+  },
+  {
+   "protection": "none",
+   "attack": "subprefix-spoof",
+   "prefix": "198.51.100.0/25",
+   "rep": 1,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/25",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65010,
+    "as_path": "65030 65010",
+    "rpki_state": "notfound",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": true,
+    "in_table": true,
+    "dropped_by_rov": false
+   },
+   "ovs_at_T-C": null,
+   "ovs_at_T-V": null,
+   "best_T-V": "198.51.100.0/25 [65030 65010]",
+   "best_T-A": "198.51.100.0/25 [65030 65010]",
+   "best_T-C": "198.51.100.0/25 [65030 65010]",
+   "best_C-R": "198.51.100.0/25 [65020 65030 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "attacker"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-A",
+    "A-R",
+    "H-A"
+   ]
+  },
+  {
+   "protection": "none",
+   "attack": "subprefix-spoof",
+   "prefix": "198.51.100.0/25",
+   "rep": 2,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/25",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65010,
+    "as_path": "65030 65010",
+    "rpki_state": "notfound",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": true,
+    "in_table": true,
+    "dropped_by_rov": false
+   },
+   "ovs_at_T-C": null,
+   "ovs_at_T-V": null,
+   "best_T-V": "198.51.100.0/25 [65030 65010]",
+   "best_T-A": "198.51.100.0/25 [65030 65010]",
+   "best_T-C": "198.51.100.0/25 [65030 65010]",
+   "best_C-R": "198.51.100.0/25 [65020 65030 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "attacker"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-A",
+    "A-R",
+    "H-A"
+   ]
+  },
+  {
+   "protection": "none",
+   "attack": "subprefix-spoof",
+   "prefix": "198.51.100.0/25",
+   "rep": 3,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/25",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65010,
+    "as_path": "65030 65010",
+    "rpki_state": "notfound",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": true,
+    "in_table": true,
+    "dropped_by_rov": false
+   },
+   "ovs_at_T-C": null,
+   "ovs_at_T-V": null,
+   "best_T-V": "198.51.100.0/25 [65030 65010]",
+   "best_T-A": "198.51.100.0/25 [65030 65010]",
+   "best_T-C": "198.51.100.0/25 [65030 65010]",
+   "best_C-R": "198.51.100.0/25 [65020 65030 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "attacker"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-A",
+    "A-R",
+    "H-A"
+   ]
+  },
+  {
+   "protection": "none",
+   "attack": "origin-spoof",
+   "prefix": "198.51.100.0/24",
+   "rep": 1,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/24",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65010,
+    "as_path": "65030 65010",
+    "rpki_state": "notfound",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": true,
+    "in_table": true,
+    "dropped_by_rov": false
+   },
+   "ovs_at_T-C": null,
+   "ovs_at_T-V": null,
+   "best_T-V": "198.51.100.0/24 [65010]",
+   "best_T-A": "198.51.100.0/24 [65010]",
+   "best_T-C": "198.51.100.0/24 [65010]",
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "victim"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "V-R",
+    "H-V"
+   ]
+  },
+  {
+   "protection": "none",
+   "attack": "origin-spoof",
+   "prefix": "198.51.100.0/24",
+   "rep": 2,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/24",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65010,
+    "as_path": "65030 65010",
+    "rpki_state": "notfound",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": true,
+    "in_table": true,
+    "dropped_by_rov": false
+   },
+   "ovs_at_T-C": null,
+   "ovs_at_T-V": null,
+   "best_T-V": "198.51.100.0/24 [65010]",
+   "best_T-A": "198.51.100.0/24 [65010]",
+   "best_T-C": "198.51.100.0/24 [65010]",
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "victim"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "V-R",
+    "H-V"
+   ]
+  },
+  {
+   "protection": "none",
+   "attack": "origin-spoof",
+   "prefix": "198.51.100.0/24",
+   "rep": 3,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/24",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65010,
+    "as_path": "65030 65010",
+    "rpki_state": "notfound",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": true,
+    "in_table": true,
+    "dropped_by_rov": false
+   },
+   "ovs_at_T-C": null,
+   "ovs_at_T-V": null,
+   "best_T-V": "198.51.100.0/24 [65010]",
+   "best_T-A": "198.51.100.0/24 [65010]",
+   "best_T-C": "198.51.100.0/24 [65010]",
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "victim"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "V-R",
+    "H-V"
+   ]
+  },
+  {
+   "protection": "ingress_reject",
+   "attack": "subprefix",
+   "prefix": "198.51.100.0/25",
+   "rep": 1,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/25",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65030,
+    "as_path": "65030",
+    "rpki_state": "invalid",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": false,
+    "in_table": false,
+    "dropped_by_rov": true
+   },
+   "ovs_at_T-C": null,
+   "ovs_at_T-V": null,
+   "best_T-V": "198.51.100.0/24 [65010]",
+   "best_T-A": null,
+   "best_T-C": "198.51.100.0/24 [65010]",
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "victim"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "V-R",
+    "H-V"
+   ]
+  },
+  {
+   "protection": "ingress_reject",
+   "attack": "subprefix",
+   "prefix": "198.51.100.0/25",
+   "rep": 2,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/25",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65030,
+    "as_path": "65030",
+    "rpki_state": "invalid",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": false,
+    "in_table": false,
+    "dropped_by_rov": true
+   },
+   "ovs_at_T-C": null,
+   "ovs_at_T-V": null,
+   "best_T-V": "198.51.100.0/24 [65010]",
+   "best_T-A": null,
+   "best_T-C": "198.51.100.0/24 [65010]",
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "victim"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "V-R",
+    "H-V"
+   ]
+  },
+  {
+   "protection": "ingress_reject",
+   "attack": "subprefix",
+   "prefix": "198.51.100.0/25",
+   "rep": 3,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/25",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65030,
+    "as_path": "65030",
+    "rpki_state": "invalid",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": false,
+    "in_table": false,
+    "dropped_by_rov": true
+   },
+   "ovs_at_T-C": null,
+   "ovs_at_T-V": null,
+   "best_T-V": "198.51.100.0/24 [65010]",
+   "best_T-A": null,
+   "best_T-C": "198.51.100.0/24 [65010]",
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "victim"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "V-R",
+    "H-V"
+   ]
+  },
+  {
+   "protection": "ingress_reject",
+   "attack": "exact",
+   "prefix": "198.51.100.0/24",
+   "rep": 1,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/24",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65030,
+    "as_path": "65030",
+    "rpki_state": "invalid",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": false,
+    "in_table": true,
+    "dropped_by_rov": true
+   },
+   "ovs_at_T-C": null,
+   "ovs_at_T-V": null,
+   "best_T-V": "198.51.100.0/24 [65010]",
+   "best_T-A": "198.51.100.0/24 [65010]",
+   "best_T-C": "198.51.100.0/24 [65010]",
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "victim"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "V-R",
+    "H-V"
+   ]
+  },
+  {
+   "protection": "ingress_reject",
+   "attack": "exact",
+   "prefix": "198.51.100.0/24",
+   "rep": 2,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/24",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65030,
+    "as_path": "65030",
+    "rpki_state": "invalid",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": false,
+    "in_table": true,
+    "dropped_by_rov": true
+   },
+   "ovs_at_T-C": null,
+   "ovs_at_T-V": null,
+   "best_T-V": "198.51.100.0/24 [65010]",
+   "best_T-A": "198.51.100.0/24 [65010]",
+   "best_T-C": "198.51.100.0/24 [65010]",
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "victim"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "V-R",
+    "H-V"
+   ]
+  },
+  {
+   "protection": "ingress_reject",
+   "attack": "exact",
+   "prefix": "198.51.100.0/24",
+   "rep": 3,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/24",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65030,
+    "as_path": "65030",
+    "rpki_state": "invalid",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": false,
+    "in_table": true,
+    "dropped_by_rov": true
+   },
+   "ovs_at_T-C": null,
+   "ovs_at_T-V": null,
+   "best_T-V": "198.51.100.0/24 [65010]",
+   "best_T-A": "198.51.100.0/24 [65010]",
+   "best_T-C": "198.51.100.0/24 [65010]",
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "victim"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "V-R",
+    "H-V"
+   ]
+  },
+  {
+   "protection": "ingress_reject",
+   "attack": "subprefix-spoof",
+   "prefix": "198.51.100.0/25",
+   "rep": 1,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/25",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65010,
+    "as_path": "65030 65010",
+    "rpki_state": "invalid",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": false,
+    "in_table": false,
+    "dropped_by_rov": true
+   },
+   "ovs_at_T-C": null,
+   "ovs_at_T-V": null,
+   "best_T-V": "198.51.100.0/24 [65010]",
+   "best_T-A": null,
+   "best_T-C": "198.51.100.0/24 [65010]",
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "victim"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "V-R",
+    "H-V"
+   ]
+  },
+  {
+   "protection": "ingress_reject",
+   "attack": "subprefix-spoof",
+   "prefix": "198.51.100.0/25",
+   "rep": 2,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/25",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65010,
+    "as_path": "65030 65010",
+    "rpki_state": "invalid",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": false,
+    "in_table": false,
+    "dropped_by_rov": true
+   },
+   "ovs_at_T-C": null,
+   "ovs_at_T-V": null,
+   "best_T-V": "198.51.100.0/24 [65010]",
+   "best_T-A": null,
+   "best_T-C": "198.51.100.0/24 [65010]",
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "victim"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "V-R",
+    "H-V"
+   ]
+  },
+  {
+   "protection": "ingress_reject",
+   "attack": "subprefix-spoof",
+   "prefix": "198.51.100.0/25",
+   "rep": 3,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/25",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65010,
+    "as_path": "65030 65010",
+    "rpki_state": "invalid",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": false,
+    "in_table": false,
+    "dropped_by_rov": true
+   },
+   "ovs_at_T-C": null,
+   "ovs_at_T-V": null,
+   "best_T-V": "198.51.100.0/24 [65010]",
+   "best_T-A": null,
+   "best_T-C": "198.51.100.0/24 [65010]",
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "victim"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "V-R",
+    "H-V"
+   ]
+  },
+  {
+   "protection": "ingress_reject",
+   "attack": "origin-spoof",
+   "prefix": "198.51.100.0/24",
+   "rep": 1,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/24",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65010,
+    "as_path": "65030 65010",
+    "rpki_state": "valid",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": true,
+    "in_table": true,
+    "dropped_by_rov": false
+   },
+   "ovs_at_T-C": null,
+   "ovs_at_T-V": null,
+   "best_T-V": "198.51.100.0/24 [65010]",
+   "best_T-A": "198.51.100.0/24 [65010]",
+   "best_T-C": "198.51.100.0/24 [65010]",
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "victim"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "V-R",
+    "H-V"
+   ]
+  },
+  {
+   "protection": "ingress_reject",
+   "attack": "origin-spoof",
+   "prefix": "198.51.100.0/24",
+   "rep": 2,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/24",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65010,
+    "as_path": "65030 65010",
+    "rpki_state": "valid",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": true,
+    "in_table": true,
+    "dropped_by_rov": false
+   },
+   "ovs_at_T-C": null,
+   "ovs_at_T-V": null,
+   "best_T-V": "198.51.100.0/24 [65010]",
+   "best_T-A": "198.51.100.0/24 [65010]",
+   "best_T-C": "198.51.100.0/24 [65010]",
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "victim"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "V-R",
+    "H-V"
+   ]
+  },
+  {
+   "protection": "ingress_reject",
+   "attack": "origin-spoof",
+   "prefix": "198.51.100.0/24",
+   "rep": 3,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/24",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65010,
+    "as_path": "65030 65010",
+    "rpki_state": "valid",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": true,
+    "in_table": true,
+    "dropped_by_rov": false
+   },
+   "ovs_at_T-C": null,
+   "ovs_at_T-V": null,
+   "best_T-V": "198.51.100.0/24 [65010]",
+   "best_T-A": "198.51.100.0/24 [65010]",
+   "best_T-C": "198.51.100.0/24 [65010]",
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "victim"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "V-R",
+    "H-V"
+   ]
+  },
+  {
+   "protection": "ovs_downstream",
+   "attack": "subprefix",
+   "prefix": "198.51.100.0/25",
+   "rep": 1,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/25",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65030,
+    "as_path": "65030",
+    "rpki_state": "invalid",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": true,
+    "in_table": true,
+    "dropped_by_rov": false
+   },
+   "ovs_at_T-C": "OVS:invalid",
+   "ovs_at_T-V": "OVS:invalid",
+   "best_T-V": null,
+   "best_T-A": "198.51.100.0/25 [65030]",
+   "best_T-C": null,
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "victim"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "V-R",
+    "H-V"
+   ]
+  },
+  {
+   "protection": "ovs_downstream",
+   "attack": "subprefix",
+   "prefix": "198.51.100.0/25",
+   "rep": 2,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/25",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65030,
+    "as_path": "65030",
+    "rpki_state": "invalid",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": true,
+    "in_table": true,
+    "dropped_by_rov": false
+   },
+   "ovs_at_T-C": "OVS:invalid",
+   "ovs_at_T-V": "OVS:invalid",
+   "best_T-V": null,
+   "best_T-A": "198.51.100.0/25 [65030]",
+   "best_T-C": null,
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "victim"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "V-R",
+    "H-V"
+   ]
+  },
+  {
+   "protection": "ovs_downstream",
+   "attack": "subprefix",
+   "prefix": "198.51.100.0/25",
+   "rep": 3,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/25",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65030,
+    "as_path": "65030",
+    "rpki_state": "invalid",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": true,
+    "in_table": true,
+    "dropped_by_rov": false
+   },
+   "ovs_at_T-C": "OVS:invalid",
+   "ovs_at_T-V": "OVS:invalid",
+   "best_T-V": null,
+   "best_T-A": "198.51.100.0/25 [65030]",
+   "best_T-C": null,
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "victim"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "V-R",
+    "H-V"
+   ]
+  },
+  {
+   "protection": "ovs_downstream",
+   "attack": "exact",
+   "prefix": "198.51.100.0/24",
+   "rep": 1,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/24",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65030,
+    "as_path": "65030",
+    "rpki_state": "invalid",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": true,
+    "in_table": true,
+    "dropped_by_rov": false
+   },
+   "ovs_at_T-C": null,
+   "ovs_at_T-V": null,
+   "best_T-V": "198.51.100.0/24 [65010]",
+   "best_T-A": "198.51.100.0/24 [65010]",
+   "best_T-C": "198.51.100.0/24 [65010]",
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "victim"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "V-R",
+    "H-V"
+   ]
+  },
+  {
+   "protection": "ovs_downstream",
+   "attack": "exact",
+   "prefix": "198.51.100.0/24",
+   "rep": 2,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/24",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65030,
+    "as_path": "65030",
+    "rpki_state": "invalid",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": true,
+    "in_table": true,
+    "dropped_by_rov": false
+   },
+   "ovs_at_T-C": null,
+   "ovs_at_T-V": null,
+   "best_T-V": "198.51.100.0/24 [65010]",
+   "best_T-A": "198.51.100.0/24 [65010]",
+   "best_T-C": "198.51.100.0/24 [65010]",
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "victim"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "V-R",
+    "H-V"
+   ]
+  },
+  {
+   "protection": "ovs_downstream",
+   "attack": "exact",
+   "prefix": "198.51.100.0/24",
+   "rep": 3,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/24",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65030,
+    "as_path": "65030",
+    "rpki_state": "invalid",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": true,
+    "in_table": true,
+    "dropped_by_rov": false
+   },
+   "ovs_at_T-C": null,
+   "ovs_at_T-V": null,
+   "best_T-V": "198.51.100.0/24 [65010]",
+   "best_T-A": "198.51.100.0/24 [65010]",
+   "best_T-C": "198.51.100.0/24 [65010]",
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "victim"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "V-R",
+    "H-V"
+   ]
+  },
+  {
+   "protection": "ovs_downstream",
+   "attack": "subprefix-spoof",
+   "prefix": "198.51.100.0/25",
+   "rep": 1,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/25",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65010,
+    "as_path": "65030 65010",
+    "rpki_state": "invalid",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": true,
+    "in_table": true,
+    "dropped_by_rov": false
+   },
+   "ovs_at_T-C": "OVS:invalid",
+   "ovs_at_T-V": "OVS:invalid",
+   "best_T-V": null,
+   "best_T-A": "198.51.100.0/25 [65030 65010]",
+   "best_T-C": null,
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "victim"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "V-R",
+    "H-V"
+   ]
+  },
+  {
+   "protection": "ovs_downstream",
+   "attack": "subprefix-spoof",
+   "prefix": "198.51.100.0/25",
+   "rep": 2,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/25",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65010,
+    "as_path": "65030 65010",
+    "rpki_state": "invalid",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": true,
+    "in_table": true,
+    "dropped_by_rov": false
+   },
+   "ovs_at_T-C": "OVS:invalid",
+   "ovs_at_T-V": "OVS:invalid",
+   "best_T-V": null,
+   "best_T-A": "198.51.100.0/25 [65030 65010]",
+   "best_T-C": null,
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "victim"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "V-R",
+    "H-V"
+   ]
+  },
+  {
+   "protection": "ovs_downstream",
+   "attack": "subprefix-spoof",
+   "prefix": "198.51.100.0/25",
+   "rep": 3,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/25",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65010,
+    "as_path": "65030 65010",
+    "rpki_state": "invalid",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": true,
+    "in_table": true,
+    "dropped_by_rov": false
+   },
+   "ovs_at_T-C": "OVS:invalid",
+   "ovs_at_T-V": "OVS:invalid",
+   "best_T-V": null,
+   "best_T-A": "198.51.100.0/25 [65030 65010]",
+   "best_T-C": null,
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "victim"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "V-R",
+    "H-V"
+   ]
+  },
+  {
+   "protection": "ovs_downstream",
+   "attack": "origin-spoof",
+   "prefix": "198.51.100.0/24",
+   "rep": 1,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/24",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65010,
+    "as_path": "65030 65010",
+    "rpki_state": "valid",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": true,
+    "in_table": true,
+    "dropped_by_rov": false
+   },
+   "ovs_at_T-C": null,
+   "ovs_at_T-V": null,
+   "best_T-V": "198.51.100.0/24 [65010]",
+   "best_T-A": "198.51.100.0/24 [65010]",
+   "best_T-C": "198.51.100.0/24 [65010]",
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "victim"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "V-R",
+    "H-V"
+   ]
+  },
+  {
+   "protection": "ovs_downstream",
+   "attack": "origin-spoof",
+   "prefix": "198.51.100.0/24",
+   "rep": 2,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/24",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65010,
+    "as_path": "65030 65010",
+    "rpki_state": "valid",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": true,
+    "in_table": true,
+    "dropped_by_rov": false
+   },
+   "ovs_at_T-C": null,
+   "ovs_at_T-V": null,
+   "best_T-V": "198.51.100.0/24 [65010]",
+   "best_T-A": "198.51.100.0/24 [65010]",
+   "best_T-C": "198.51.100.0/24 [65010]",
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "victim"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "V-R",
+    "H-V"
+   ]
+  },
+  {
+   "protection": "ovs_downstream",
+   "attack": "origin-spoof",
+   "prefix": "198.51.100.0/24",
+   "rep": 3,
+   "clean_before": true,
+   "T-A": {
+    "router": "T-A",
+    "prefix": "198.51.100.0/24",
+    "from_neighbor": "192.0.2.9",
+    "origin_asn": 65010,
+    "as_path": "65030 65010",
+    "rpki_state": "valid",
+    "rpki_state_source": "FRR",
+    "received_from_neighbor": true,
+    "accepted_into_rib": true,
+    "in_table": true,
+    "dropped_by_rov": false
+   },
+   "ovs_at_T-C": null,
+   "ovs_at_T-V": null,
+   "best_T-V": "198.51.100.0/24 [65010]",
+   "best_T-A": "198.51.100.0/24 [65010]",
+   "best_T-C": "198.51.100.0/24 [65010]",
+   "best_C-R": "198.51.100.0/24 [65020 65010]",
+   "best_V-R": "198.51.100.0/24 []",
+   "probe": {
+    "sent": 5,
+    "received": 5,
+    "reached": "victim"
+   },
+   "fib_path": [
+    "H-C",
+    "C-R",
+    "T-C",
+    "T-V",
+    "V-R",
+    "H-V"
+   ]
+  }
+ ],
+ "preconditions": {
+  "none": {
+   "passed": true,
+   "checks": [
+    {
+     "name": "lab running",
+     "ok": true,
+     "detail": "containers up and bgpd answering"
+    },
+    {
+     "name": "eBGP T-V<->192.0.2.6",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "eBGP T-A<->192.0.2.9",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "eBGP T-C<->192.0.2.11",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "iBGP T-V->10.0.0.2",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "iBGP T-V->10.0.0.3",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "iBGP T-A->10.0.0.1",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "iBGP T-A->10.0.0.3",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "iBGP T-C->10.0.0.1",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "iBGP T-C->10.0.0.2",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "OSPF T-V",
+     "ok": true,
+     "detail": "all neighbours Full"
+    },
+    {
+     "name": "OSPF T-A",
+     "ok": true,
+     "detail": "all neighbours Full"
+    },
+    {
+     "name": "OSPF T-C",
+     "ok": true,
+     "detail": "all neighbours Full"
+    },
+    {
+     "name": "clocks synchronised",
+     "ok": true,
+     "detail": "max skew 0.0 s"
+    },
+    {
+     "name": "legit /24 at client",
+     "ok": true,
+     "detail": "path 65020 65010"
+    },
+    {
+     "name": "client -> victim before attack",
+     "ok": true,
+     "detail": "reached=victim, loss 0.0%"
+    }
+   ]
+  },
+  "ingress_reject": {
+   "passed": true,
+   "checks": [
+    {
+     "name": "lab running",
+     "ok": true,
+     "detail": "containers up and bgpd answering"
+    },
+    {
+     "name": "eBGP T-V<->192.0.2.6",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "eBGP T-A<->192.0.2.9",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "eBGP T-C<->192.0.2.11",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "iBGP T-V->10.0.0.2",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "iBGP T-V->10.0.0.3",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "iBGP T-A->10.0.0.1",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "iBGP T-A->10.0.0.3",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "iBGP T-C->10.0.0.1",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "iBGP T-C->10.0.0.2",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "OSPF T-V",
+     "ok": true,
+     "detail": "all neighbours Full"
+    },
+    {
+     "name": "OSPF T-A",
+     "ok": true,
+     "detail": "all neighbours Full"
+    },
+    {
+     "name": "OSPF T-C",
+     "ok": true,
+     "detail": "all neighbours Full"
+    },
+    {
+     "name": "clocks synchronised",
+     "ok": true,
+     "detail": "max skew 0.0 s"
+    },
+    {
+     "name": "legit /24 at client",
+     "ok": true,
+     "detail": "path 65020 65010"
+    },
+    {
+     "name": "RTR T-V",
+     "ok": true,
+     "detail": "cache connected"
+    },
+    {
+     "name": "RTR T-A",
+     "ok": true,
+     "detail": "cache connected"
+    },
+    {
+     "name": "VRP present",
+     "ok": true,
+     "detail": "198.51.100.0/24 AS65010 maxLength 24"
+    },
+    {
+     "name": "legit /24 Valid",
+     "ok": true,
+     "detail": "state=valid, path=65010"
+    },
+    {
+     "name": "client -> victim before attack",
+     "ok": true,
+     "detail": "reached=victim, loss 0.0%"
+    }
+   ]
+  },
+  "ovs_downstream": {
+   "passed": true,
+   "checks": [
+    {
+     "name": "lab running",
+     "ok": true,
+     "detail": "containers up and bgpd answering"
+    },
+    {
+     "name": "eBGP T-V<->192.0.2.6",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "eBGP T-A<->192.0.2.9",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "eBGP T-C<->192.0.2.11",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "iBGP T-V->10.0.0.2",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "iBGP T-V->10.0.0.3",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "iBGP T-A->10.0.0.1",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "iBGP T-A->10.0.0.3",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "iBGP T-C->10.0.0.1",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "iBGP T-C->10.0.0.2",
+     "ok": true,
+     "detail": "Established"
+    },
+    {
+     "name": "OSPF T-V",
+     "ok": true,
+     "detail": "all neighbours Full"
+    },
+    {
+     "name": "OSPF T-A",
+     "ok": true,
+     "detail": "all neighbours Full"
+    },
+    {
+     "name": "OSPF T-C",
+     "ok": true,
+     "detail": "all neighbours Full"
+    },
+    {
+     "name": "clocks synchronised",
+     "ok": true,
+     "detail": "max skew 0.0 s"
+    },
+    {
+     "name": "legit /24 at client",
+     "ok": true,
+     "detail": "path 65020 65010"
+    },
+    {
+     "name": "RTR T-V",
+     "ok": true,
+     "detail": "cache connected"
+    },
+    {
+     "name": "RTR T-A",
+     "ok": true,
+     "detail": "cache connected"
+    },
+    {
+     "name": "VRP present",
+     "ok": true,
+     "detail": "198.51.100.0/24 AS65010 maxLength 24"
+    },
+    {
+     "name": "legit /24 Valid",
+     "ok": true,
+     "detail": "state=valid, path=65010"
+    },
+    {
+     "name": "client -> victim before attack",
+     "ok": true,
+     "detail": "reached=victim, loss 0.0%"
+    }
+   ]
+  }
+ },
+ "finished": "2026-12-08T10:55:48.801157+01:00"
+}
