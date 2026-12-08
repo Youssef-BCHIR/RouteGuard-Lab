@@ -87,7 +87,7 @@ def _wait_clean(ctrl: Controller, timeout: float = 20.0) -> bool:
 
 
 def _policy_checks(ctrl: Controller, mode: RovMode) -> list[tuple[str, bool, str]]:
-    """Read back the policy actually attached (report 4.5: 'politique attachée')."""
+    """Read back the policy actually attached (design report §4.5)."""
     got = ctrl.current_mode()
     out = [("ROV policy applied", got is mode, f"expected {mode.value}, read {got.value}")]
     if mode is RovMode.OVS_DOWNSTREAM:
@@ -132,25 +132,25 @@ def run_scenario(ctrl: Controller, key: str, measure: bool = True, sample_cpu: b
     rec.mark("start", time.time())
 
     # 1. clean slate --------------------------------------------------------
-    say("Retrait de toute attaque résiduelle…")
+    say("Withdrawing any residual attack…")
     if not _wait_clean(ctrl):
         rec.anomalies.append("residual attack route still present after withdrawal")
 
     # 2. policy -------------------------------------------------------------
     if sc.mode is not None:
         if sc.require_rpki and not ctrl.rpki_secured():
-            say("Activation de la validation RPKI sur le transit…")
+            say("Turning RPKI validation on across the transit…")
             ctrl.secure()
-        say(f"Application de la politique ROV : {sc.mode.value}")
+        say(f"Applying ROV policy: {sc.mode.value}")
         rec.config["mode_applied"] = ctrl.set_rov_mode(sc.mode).value
         if not sc.require_rpki and ctrl.rpki_secured():
-            say("Désactivation de la validation RPKI (T1 : ni validation ni filtrage)…")
+            say("Turning RPKI validation off (T1: no validation, no filtering)…")
             ctrl.set_validation(False)
         rec.config["validation"] = "on" if ctrl.rpki_secured() else "off"
         time.sleep(2)
 
     # 3. preconditions -------------------------------------------------------
-    say("Vérification des préconditions…")
+    say("Checking preconditions…")
     pre = ctrl.check_preconditions(require_rpki=sc.require_rpki)
     if sc.mode is not None:
         for name, ok, detail in _policy_checks(ctrl, sc.mode):
@@ -160,7 +160,7 @@ def run_scenario(ctrl: Controller, key: str, measure: bool = True, sample_cpu: b
     caps = CaptureSet(ctrl.lab, rec.run_id) if capture else None
     sampler = ResourceSampler(ctrl.lab).start() if sample_cpu else None
     if caps is not None and pre.passed:
-        say("Démarrage des captures PCAP…")
+        say("Starting PCAP captures…")
         pre.add("captures started", caps.start(),
                 "tcpdump running on " + ", ".join(caps.links) if not caps.errors
                 else "; ".join(caps.errors))
@@ -174,7 +174,7 @@ def run_scenario(ctrl: Controller, key: str, measure: bool = True, sample_cpu: b
     # 5. action -------------------------------------------------------------
     attack_prefix = ATTACKS[sc.attack].prefix if sc.attack else None
     if key == "T4":
-        say("Annonce de l'attaque sous protection, puis retrait…")
+        say("Announcing the attack under protection, then withdrawing it…")
         ctrl.announce_prefix("subprefix")
         time.sleep(6)
         t_withdraw = time.time()
@@ -186,7 +186,7 @@ def run_scenario(ctrl: Controller, key: str, measure: bool = True, sample_cpu: b
                 ctrl.lab, VICTIM_PREFIX, t_withdraw)
     elif sc.attack:
         atk = ATTACKS[sc.attack]
-        say(f"Attaque : AS{ATTACKER_AS} annonce {atk.prefix}…")
+        say(f"Attack: AS{ATTACKER_AS} announces {atk.prefix}…")
         t_update = time.time()
         rec.mark("attack_injected", t_update)
         ctrl.announce_prefix(sc.attack)
@@ -204,7 +204,7 @@ def run_scenario(ctrl: Controller, key: str, measure: bool = True, sample_cpu: b
         time.sleep(4)
 
     # 6. evidence -----------------------------------------------------------
-    say("Collecte des preuves (routes, OVS, ping, traceroute, HTTP)…")
+    say("Collecting evidence (routes, OVS, ping, traceroute, HTTP)…")
     rec.routes = ctrl.route_snapshot()
     rec.config["attacker_route_at_T-A"] = (ctrl.read_route_state("T-A", attack_prefix)
                                            if attack_prefix else None)
@@ -272,12 +272,12 @@ def run_series(ctrl: Controller, key: str, n: int = 5, warmup: bool = True,
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     runs: list[RunRecord] = []
     if warmup:
-        say(f"{key} : exécution de chauffe…")
+        say(f"{key}: warm-up run…")
         w = run_scenario(ctrl, key, warmup=True, log=log)
         if on_run:
             on_run(w, 0, n)
     for i in range(n):
-        say(f"{key} : exécution {i + 1}/{n}…")
+        say(f"{key}: run {i + 1}/{n}…")
         rec = run_scenario(ctrl, key, log=log)
         runs.append(rec)
         if on_run:
