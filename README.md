@@ -363,7 +363,7 @@ python3 tests/test_rov.py     # RFC 6811 algorithm and model, any OS, no Docker
 
 Developed at INSAT (Tunis), Networks & Telecommunications (RT3), by:
 Bchir Youssef · Elarem Firas · Bedoui Azer · Miladi Karim · Riahi Youssef ·
-Ben Slama Hakim · El behi Ahmed · Harzallah Mohamed Amine.
+Ben Slama Hakim · Elbehi Ahmed · Harzallah Mohamed Amine.
 
 ## License
 
