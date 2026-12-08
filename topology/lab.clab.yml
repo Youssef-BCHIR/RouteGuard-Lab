@@ -2,7 +2,7 @@ name: projet-bgp
 
 topology:
   nodes:
-    # AS65010 - Victime
+    # AS65010 - Victim
     V-R:
       kind: linux
       image: quay.io/frrouting/frr:10.2.1
@@ -29,7 +29,7 @@ topology:
       binds:
         - ../configs/T-C:/etc/frr
 
-    # AS65030 - Attaquant
+    # AS65030 - Attacker
     A-R:
       kind: linux
       image: quay.io/frrouting/frr:10.2.1

@@ -123,8 +123,10 @@ check() {
   printf "  %-6s %-18s %s\n" ROUTER PREFIX "AS PATH"
   local r j pfx path flag
   for r in V-R T-V T-A T-C C-R; do
-    j=$(vty "$r" -c "show bgp ipv4 unicast $VICTIM_IP json" 2>/dev/null)
-    pfx=$(jq -r '.prefix // "-"' <<<"$j" 2>/dev/null)
+    # Prefix actually installed (zebra longest match), then its BGP entry. Asking BGP for
+    # the address directly returns nothing when ROV left an empty /25 node behind.
+    pfx=$(vty "$r" -c "show ip route $VICTIM_IP json" 2>/dev/null | jq -r 'keys[0] // "-"' 2>/dev/null)
+    j=$(vty "$r" -c "show bgp ipv4 unicast ${pfx:--} json" 2>/dev/null)
     path=$(jq -r '[.paths[]? | select(.bestpath.overall==true)][0].aspath.string // ""' <<<"$j" 2>/dev/null)
     [ "$path" = Local ] && path=""
     [ "${pfx:--}" = - ] && path="(no route)"

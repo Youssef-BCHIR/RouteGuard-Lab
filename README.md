@@ -1,224 +1,379 @@
-# Projet-BGP — BGP prefix hijacking, RPKI & Route Origin Validation (ROV)
+<div align="center">
 
-A reproducible multi-AS lab that reproduces a **BGP prefix hijack** and shows how
-**RPKI** + **Route Origin Validation (ROV)** detect and mitigate it. It implements
-the full design of the conception report (`Rapport_de_conception_BGP_RPKI_ROV.pdf`):
-four autonomous systems, a local RPKI trust anchor, the two ROV filtering modes,
-the T0–T4 scenarios, the C1–C4 classification tests, a Python orchestration /
-measurement layer and an animated web GUI.
+# 🛡️ BGP Hijack Lab — RPKI & Route Origin Validation
 
-## Topology (report §3.2)
+**A reproducible, fully containerised multi-AS lab that performs a real BGP prefix hijack,
+then stops it with RPKI and Route Origin Validation (ROV), and measures how and how fast.**
 
+[![FRRouting](https://img.shields.io/badge/FRRouting-10.2.1-1f6feb)](https://frrouting.org)
+[![Containerlab](https://img.shields.io/badge/Containerlab-topology-0aa8a7)](https://containerlab.dev)
+[![RPKI](https://img.shields.io/badge/RPKI-Krill%20%2B%20Routinator%200.16-2e8b57)](https://nlnetlabs.nl/projects/rpki/)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab?logo=python&logoColor=white)](https://www.python.org)
+[![Streamlit](https://img.shields.io/badge/GUI-Streamlit-ff4b4b?logo=streamlit&logoColor=white)](https://streamlit.io)
+[![Tests](https://img.shields.io/badge/unit%20tests-13%2F13%20passing-brightgreen)](tests/test_rov.py)
+[![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
+
+<img src="docs/media/demo-gui.gif" alt="Web GUI: the client is hijacked without protection, then safe with ROV mode A and mode B" width="100%">
+
+<sub>Live web GUI. Packets follow the routers' real forwarding tables: without protection the client
+reaches the attacker (red); with ROV mode A or mode B it reaches the real victim (green).</sub>
+
+</div>
+
+---
+
+## Table of contents
+
+- [Why this lab](#why-this-lab)
+- [Topology](#topology)
+- [Quick start](#quick-start)
+- [How the protection works](#how-the-protection-works)
+- [Attacks](#attacks)
+- [Experiments and results](#experiments-and-results)
+- [Packet-level evidence](#packet-level-evidence)
+- [Web GUI](#web-gui)
+- [Command reference](#command-reference)
+- [Repository layout](#repository-layout)
+- [Limitations](#limitations)
+- [Documentation](#documentation)
+- [Authors](#authors) · [License](#license)
+
+## Why this lab
+
+BGP has no built-in way to check that an AS is allowed to announce a prefix. An attacker who
+announces a **more specific prefix** (a `/25` inside the victim's `/24`) wins longest-prefix
+match everywhere and silently attracts the victim's traffic.
+
+This project reproduces that attack end to end on real routing software and answers one
+concrete question for every configuration:
+
+> **When the client sends traffic to `198.51.100.10`, does it reach the victim or the attacker?**
+
+It provides:
+
+- 🧪 **A real attack, not a simulation** — 4 ASes, 6 FRRouting routers, 3 hosts, a local RPKI
+  (Krill CA + Routinator validator) feeding the routers over RTR.
+- 🔀 **Two ROV deployment models compared** — reject at the eBGP edge (**mode A**) or tag the
+  route with the RFC 8097 Origin Validation State community and reject it downstream (**mode B**).
+- 📏 **A measurement protocol** — blocking preconditions, inconclusive runs excluded,
+  PCAP captures, CPU/RAM sampling, detection / filtering / mitigation / convergence delays,
+  repeated series with statistics, JSON/CSV export.
+- 🖥️ **Three interfaces** — a one-line CLI (`lab.sh`), a Python controller, and an animated web GUI.
+
+## Topology
+
+```mermaid
+flowchart LR
+    subgraph AS65010["AS65010 · victim"]
+        HV["H-V<br/>198.51.100.10<br/>real server"] --- VR[V-R]
+    end
+    subgraph AS65020["AS65020 · transit ISP (OSPF + iBGP full mesh)"]
+        TV[T-V] --- TA[T-A]
+        TV --- TC[T-C]
+        TA --- TC
+    end
+    subgraph AS65030["AS65030 · attacker"]
+        AR[A-R] --- HA["H-A<br/>198.51.100.10<br/>fake server"]
+    end
+    subgraph AS65040["AS65040 · client"]
+        CR[C-R] --- HC["H-C<br/>203.0.113.10"]
+    end
+    subgraph RPKI["Local RPKI (management network)"]
+        K["Krill CA<br/>signs ROAs"] --> R["Routinator<br/>validator"]
+    end
+    VR -- eBGP --- TV
+    TA -- eBGP --- AR
+    TC -- eBGP --- CR
+    R -.->|"RTR · VRPs"| TA
+    R -.-> TV
+    R -.-> TC
+
+    classDef victim fill:#e7f6ec,stroke:#2e8b57,color:#1a7f37;
+    classDef attacker fill:#fdecec,stroke:#d9534f,color:#b42318;
+    classDef transit fill:#eef3fb,stroke:#1f3a5f,color:#1f3a5f;
+    classDef rpki fill:#fff6e5,stroke:#c98a12,color:#7a5200;
+    class HV,VR victim; class AR,HA attacker; class TV,TA,TC transit; class K,R rpki;
 ```
-  AS65010 victim        AS65020 transit (ISP)            AS65030 attacker
-  H-V ── V-R ──────────── T-V ─────────── T-A ──────────── A-R ── H-A
-  198.51.100.10/24          \            /                        198.51.100.10 (fake server)
-  owns 198.51.100.0/24       \          /
-                               T-C
-                                │
-                               C-R ── H-C      AS65040 client
-                                      203.0.113.10
-```
 
-- **V-R** (AS65010) originates the victim prefix `198.51.100.0/24`; the real server is **H-V**.
-- **A-R** (AS65030) is the attacker; **H-A** impersonates the server at the same IP.
-- **T-V, T-A, T-C** form the transit AS65020 (OSPF + iBGP full mesh). Validation is
-  placed at the entry closest to each external neighbour (report §3.2).
-- **H-C** (AS65040 client) asks the one question the lab answers: when it sends traffic
-  to `198.51.100.10`, does it reach the **victim** or the **attacker**?
+| Element | Role |
+|---|---|
+| **V-R / H-V** (AS65010) | The victim. V-R originates `198.51.100.0/24`; H-V is the real server. |
+| **T-V, T-A, T-C** (AS65020) | Transit ISP. T-V faces the victim, **T-A faces the attacker**, T-C faces the client. |
+| **A-R / H-A** (AS65030) | The attacker. H-A impersonates the server **with the same IP address**. |
+| **C-R / H-C** (AS65040) | The client whose traffic is at stake. |
+| **Krill / Routinator** | Local trust anchor and validator. ROA: `198.51.100.0/24 → AS65010, maxLength 24`. |
 
-## Requirements
+Prefixes are documentation blocks (RFC 5737); AS numbers are private-use (RFC 6996). Nothing leaves the host.
 
-Linux or **WSL 2** with **Docker**, **Containerlab**, `jq` and `python3`
-(Streamlit is pulled into `gui/.venv` on first GUI start). The RPKI images
-`nlnetlabs/krill` and `nlnetlabs/routinator` are pulled on first use.
+## Quick start
 
-## Quick start — the guided demo
+**Requirements:** Linux or **WSL 2** with Docker, [Containerlab](https://containerlab.dev/install/),
+`jq` and Python 3.10+. The FRR, Alpine, Krill and Routinator images are pulled on first use.
 
 ```bash
-./lab.sh deploy     # 1. BGP topology, no protection       -> SAFE
-./lab.sh attack     # 2. sub-prefix hijack                  -> HIJACKED
-./lab.sh secure     # 3. RPKI + ROV (mode A)
-./lab.sh attack     # 4. same attack again                  -> SAFE
-./lab.sh check      # best route per router + who gets the client's traffic
+git clone https://github.com/Youssef-BCHIR/Projet-BGP.git && cd Projet-BGP
+
+./lab.sh deploy     # 1. build the topology (no protection)        -> SAFE
+./lab.sh attack     # 2. the attacker announces 198.51.100.0/25     -> HIJACKED
+./lab.sh secure     # 3. start RPKI, turn ROV on (mode A)
+./lab.sh attack     # 4. same attack again                          -> SAFE
+./lab.sh destroy    # tear everything down
 ```
 
-Or open the GUI and click the same steps (plus everything below):
+<p align="center">
+  <img src="docs/media/demo-cli.gif" alt="Terminal session: deploy, hijack, secure, hijack blocked" width="92%">
+  <br><sub>Real <code>lab.sh</code> output, recorded on the lab (waiting time compressed).</sub>
+</p>
+
+Prefer clicking? Start the GUI inside WSL/Linux and open <http://localhost:8501>:
 
 ```bash
-./gui/run.sh        # then open http://localhost:8501   (run inside WSL/Linux)
+./gui/run.sh        # installs Streamlit in gui/.venv on first start
 ```
 
-## What the lab does (report coverage)
+## How the protection works
 
-### RPKI chain of trust (report §4.2)
-`Krill` runs a local test trust anchor and signs the ROAs of `rpki/roas.json`
-(`198.51.100.0/24 → AS65010, maxLength 24`). `Routinator` validates them and
-serves the resulting **VRPs** to T-V/T-A/T-C over **RTR** (`172.20.20.15:323`).
-`./rpki/rpki.sh status` shows the containers and the VRPs served.
+The transit AS validates every route against the VRPs it receives over RTR and classifies it
+**Valid**, **Invalid** or **NotFound** (RFC 6811). Where the Invalid route is dropped is the key
+design choice the lab compares:
 
-### Two ROV filtering modes (report §4.3.1)
-Switch at run time with `./lab.sh rov-mode <mode>`:
-
-| Mode | Report | What happens |
+| | **Mode A — `ingress_reject`** | **Mode B — `ovs_downstream`** |
 |---|---|---|
-| `disabled` | T1 | no filtering; `./lab.sh unsecure` (GUI "Aucune") also turns origin validation off (RTR session closed, every route NotFound) |
-| `ingress_reject` | **mode A** | T-A drops the RPKI-Invalid route at the eBGP entry |
-| `ovs_downstream` | **mode B** | T-A keeps the route, tags it with the RFC 8097 Origin Validation State extended community, sends it over iBGP; T-V/T-C reject it on the received OVS before it reaches the client |
+| Decision point | the border router T-A, on its eBGP session | the internal routers T-V and T-C, on iBGP |
+| What T-A does | drops the Invalid route before it enters its RIB | accepts it, tags it with the **OVS extended community** (RFC 8097, type `0x43`, value `2` = invalid) and advertises it over iBGP |
+| Route-maps | `ROV-IN` | `ROV-OVS` on T-A, `OVS-IN` on T-V and T-C |
+| Invalid route in T-A's FIB | ❌ never | ⚠️ yes — T-A itself would forward to the attacker |
+| Correctness condition | the edge router has the VRPs | **every router that can carry the traffic must filter on the OVS** |
 
-The route-map library (`ROV-IN`, `ROV-OVS`, `OVS-IN`) lives in
-`configs/<router>/secure.conf`; `controller/policy.py` attaches the right maps per mode.
-In mode B, T-V also applies `OVS-IN` on iBGP: otherwise T-V would install the Invalid
-/25 in its FIB and the client's packets, which cross T-V, would still be diverted.
+> [!IMPORTANT]
+> Mode B is only safe if *every* router on the data path applies `OVS-IN`. Removing it from
+> T-V alone was enough to divert the client to the attacker in 3 out of 3 runs, while the
+> client router's own table still showed the legitimate `/24`: the control plane looked
+> healthy, the data plane was not.
 
-### Import / export filtering (report §4.1 and §4.5)
-Always on, independent of RPKI (`configs/T-*/frr.conf`):
+Switch at run time with `./lab.sh rov-mode <disabled|ingress_reject|ovs_downstream>`.
+The route-map library lives in [`configs/T-*/secure.conf`](configs/T-A/secure.conf) and
+[`controller/policy.py`](controller/policy.py) attaches the right maps per mode.
 
-| Session | Import | Export (positive list) |
-|---|---|---|
-| T-V ↔ V-R | `SANE-IN` (bogons, default, private) | `203.0.113.0/24` (client, return path) |
-| T-A ↔ A-R | `SANE-IN` | `203.0.113.0/24` (client, return path) |
-| T-C ↔ C-R | `SANE-IN` | `198.51.100.0/24 le 32` (victim space) |
+Import/export filtering is always on, independent of RPKI: `SANE-IN` drops bogons, the default
+route and private space on every eBGP session, and exports follow positive lists. `SANE-IN`
+deliberately accepts public space down to `/32`, so that the **RPKI maxLength** — not a prefix
+list — is what makes the `/25` hijack Invalid.
 
-`SANE-IN` accepts public space down to /32 on purpose: the RPKI maxLength, not a
-prefix list, is what must make the /25 hijack Invalid.
+## Attacks
 
-### Attacks (report §1.1 and “Limits”)
-`./lab.sh attacks` lists them; `./lab.sh attack <type>`:
+`./lab.sh attacks` lists them; `./lab.sh attack <type>` launches one.
 
-| Type | A-R announces | RPKI at T-A | Stopped by ROV? |
+| Type | A-R announces | AS_PATH seen by T-A | RPKI state at T-A | Stopped by ROV? |
+|---|---|---|---|---|
+| `subprefix` | `198.51.100.0/25` | `65030` | Invalid (origin + length) | ✅ yes — main scenario |
+| `exact` | `198.51.100.0/24` | `65030` | Invalid (wrong origin) | ✅ yes |
+| `subprefix-spoof` | `198.51.100.0/25` | `65030 65010` (forged) | Invalid (exceeds maxLength) | ✅ yes — maxLength still bites |
+| `origin-spoof` | `198.51.100.0/24` | `65030 65010` (forged) | **Valid** | ❌ **no — ROV's blind spot** |
+
+`origin-spoof` is accepted in both modes. It does not divert the client in this topology only
+because its AS_PATH is longer than the legitimate one, so BGP best-path selection prefers the
+victim. Stopping it requires path security (BGPsec, ASPA).
+
+## Experiments and results
+
+Every scenario follows the same protocol (`./lab.sh scenario <T0..T4>`):
+
+1. withdraw any residual attack and wait until it is gone;
+2. apply the ROV policy and **read it back** from the routers;
+3. check **blocking preconditions** — containers, eBGP/iBGP/OSPF sessions, RTR connected,
+   expected VRP present, legitimate `/24` Valid, client→victim reachable, PCAP capture running.
+   **If one fails, the run is recorded as `INCONCLUSIVE` and never counted**;
+4. start PCAP captures (attacker link, iBGP, client link, RTR) and CPU/RAM sampling;
+5. inject or withdraw the attack and time the reaction;
+6. collect evidence: FRR's RPKI state, the OVS community received by T-C, best route per
+   router, ping + traceroute + HTTP from the client;
+7. export `results/<run_id>.json`, `-probes.csv`, `-resources.csv` and `captures/<run_id>-*.pcap`,
+   stamped with the configuration revision.
+
+### Final campaign — 5 conclusive runs per scenario (warm-up excluded)
+
+| Scenario | Setup | Outcome | Client traffic reached |
 |---|---|---|---|
-| `subprefix` | `198.51.100.0/25` | Invalid (origin + length) | ✅ yes (main scenario) |
-| `exact` | `198.51.100.0/24` as AS65030 | Invalid (wrong origin) | ✅ yes |
-| `subprefix-spoof` | `/25`, forged path `65030 65010` | Invalid (maxLength) | ✅ yes — maxLength still bites |
-| `origin-spoof` | `/24`, forged path `65030 65010` | **Valid** | ❌ **no — ROV's blind spot** |
+| **T0** | no attack | ✅ 5/5 SAFE | victim (H-V) |
+| **T1** | `/25` hijack, no validation | 🚨 5/5 HIJACKED | **attacker (H-A)** |
+| **T2** | `/25` hijack, mode A | ✅ 5/5 SAFE | victim (H-V) |
+| **T3** | `/25` hijack, mode B | ✅ 5/5 SAFE | victim (H-V) |
+| **T4** | attack withdrawn | ✅ 5/5 RECOVERED | victim (H-V) |
 
-`origin-spoof` demonstrates the documented limit of ROV: a forged origin passes as
-Valid; stopping it needs AS_PATH security (BGPsec / ASPA).
+Median delays in seconds after the attacker's UPDATE:
 
-### Scenarios T0–T4 (report §5.2)
-`./lab.sh scenario <T0|T1|T2|T3|T4>` — every run follows the report's protocol:
+| | Detection | Filtering | Mitigation | Convergence |
+|---|---:|---:|---:|---:|
+| **Mode A** (T2) | 0.343 | 0.428 | 0.510 | 0.589 |
+| **Mode B** (T3) | 0.326 | 0.409 | 0.490 | 0.570 |
+| No protection (T1) | — | — | — | 0.896 |
 
-1. withdraw any residual attack and wait until it is gone (§4.5);
-2. apply the ROV policy and read it back;
-3. **preconditions** (§5.1): containers, eBGP/iBGP/OSPF, synchronised clocks, legit /24
-   at the client, client→victim reachable *before* the attack, and for protected runs
-   RTR connected, expected VRP present, legit /24 Valid. **If one fails, the run stops
-   and is recorded as `INCONCLUSIVE`** — never scored, never in the statistics;
-4. start the **PCAP captures** (attacker link, iBGP, client link, RTR) and the
-   **CPU/RAM sampling** before the attack (the capture start is itself a precondition);
-5. inject / withdraw the attack and time detection, filtering, mitigation, convergence;
-6. evidence (§5.4): FRR's own RPKI state at T-A, the **OVS extended community received at
-   T-C** (T3 is `INCONCLUSIVE` if it is missing), whether the /25 reached T-C over iBGP (T2),
-   best route per router, **ping + traceroute + HTTP** from the client;
-7. export `results/<run_id>.json`, `-probes.csv`, `-resources.csv` and
-   `captures/<run_id>-*.pcap`, with the configuration revision (git commit + config hash).
+Medians are close, but mode B was more dispersed: two of its five runs detected the route
+only after 0.98 s and 1.61 s. Delays are measured by polling the routers every 0.4 s, so they
+are **upper bounds** that characterise this lab, not the Internet. Packet loss stayed at 0 %,
+and the transit routers used 30–35 MiB of memory and under 2 % of one CPU core in every scenario.
 
-`./lab.sh repeat T2 -n 5` runs one warm-up then 5 runs and writes
-`results/series-T2-<ts>.json/.csv` with **n, mean, median, stdev, min, max** of each
-metric (§5.5). `./lab.sh campaign -n 3` does it for every scenario.
+### Validation tests C1–C4
 
-| | Scenario | Expected |
-|---|---|---|
-| T0 | reference, no attack | legit /24 Valid, victim reachable |
-| T1 | hijack, no protection | /25 propagates, client reaches the attacker |
-| T2 | ROV mode A (ingress reject) | T-A drops the /25, client stays on the victim |
-| T3 | ROV mode B (OVS downstream) | T-C drops on the OVS, client stays on the victim |
-| T4 | withdraw & recovery | tables stabilise, victim reachable again |
+`./lab.sh classify` really announces each route in the lab and compares FRR's own RPKI state
+with a reference implementation of the RFC 6811 algorithm. They agree on all four cases.
 
-### Classification tests C1–C4 (report §5.2.1)
-`./lab.sh classify` checks each VRP condition (origin and maxLength) separately. Each
-route is **really announced** (C2–C4 from A-R, C1 is V-R's legitimate route) and the
-state is the one **FRR** assigned from its RTR-fed VRP table, cross-checked with the
-reference algorithm (`--ref`: algorithm only, no announcement):
+| Case | Route | Condition tested | Expected |
+|---|---|---|---|
+| C1 | `198.51.100.0/24` from AS65010 | conforming | Valid |
+| C2 | `198.51.100.0/24` from AS65030 | wrong origin only | Invalid |
+| C3 | `198.51.100.0/25` from "AS65010" | length only (maxLength 24) | Invalid |
+| C4 | `192.0.2.128/25` from AS65030 | no covering ROA | NotFound |
 
-| Case | Route | Expected |
-|---|---|---|
-| C1 | `198.51.100.0/24` origin AS65010 | Valid |
-| C2 | `198.51.100.0/24` origin AS65030 | Invalid |
-| C3 | `198.51.100.0/25` origin AS65010 | Invalid |
-| C4 | `192.0.2.128/25` origin AS65030 (uncovered) | NotFound |
+Repeated series: `./lab.sh repeat T2 -n 5` (one warm-up, then n runs with mean, median,
+standard deviation, min and max). Whole campaign: `./lab.sh campaign -n 5`.
 
-### Metrics (report §5.5)
-Each scenario records: **detection delay** (time to the Invalid state at T-A),
-**filtering delay** (time until the route is gone downstream), **mitigation delay**
-(time until the client is back on the victim), **convergence**, **packet loss**,
-**RTT**, **route-state counts** and **CPU/RAM** of T-V/T-A/T-C/Krill/Routinator
-(`docker stats`, sampled in the background during the whole run).
-Results land in `results/<run_id>.json` + `*.csv`, captures in `captures/`.
+## Packet-level evidence
 
-## The GUI
+The captures make the difference between the two modes visible on the wire.
+Reference samples are in [`captures/samples/`](captures/samples).
 
-`./gui/run.sh` → `http://localhost:8501` (French interface). One banner answers the
-lab's question in plain words — **SAFE** (green) or **HIJACKED** (red) — and five tabs:
+<table>
+<tr>
+<td width="50%" valign="top">
 
-- **Laboratoire** — start the lab, then three numbered steps: ① protection
-  (None / mode A / mode B, RPKI starts automatically), ② attack (4 types, each
-  explained), ③ check (5 pings + HTTP). Live animated topology; routes, RPKI state
-  and VRPs are folded in "Détails techniques".
-- **Expériences T0–T4** — pick a scenario (or all), a number of repetitions, run;
-  verdict, delays and all evidence of each run (preconditions, OVS, traceroute,
-  HTTP, CPU/RAM, PCAP/JSON/CSV downloads).
-- **Classification C1–C4** — live announcements, FRR state vs. reference algorithm.
-- **Résultats** — averages per scenario, repeated series statistics, every run.
+**The hijack.** A-R (`192.0.2.9`) sends T-A an UPDATE for `198.51.100.0/25` with
+AS_PATH `65030`.
 
-A complete beginner-level explanation of the project and the GUI (in French) is in
-[explication.md](explication.md).
+<img src="docs/media/wireshark-bgp-hijack.png" alt="Wireshark: BGP UPDATE announcing 198.51.100.0/25 from AS65030">
 
-## Command-line controller (report §4.4)
+</td>
+<td width="50%" valign="top">
 
-The GUI and `lab.sh` both call the Python controller, which you can use directly:
+**The RPKI feed.** Routinator serves the VRPs to a transit router over RTR:
+`198.51.100.0/24`, maxLength 24, origin AS65010.
+
+<img src="docs/media/wireshark-rtr-vrp.png" alt="Wireshark: RPKI-RTR IPv4 Prefix PDU for 198.51.100.0/24 maxLength 24 AS65010">
+
+</td>
+</tr>
+</table>
+
+**Mode B on the wire.** In mode B the `/25` does cross the iBGP link T-A → T-C, carrying the
+Origin Validation State community `0x43 / 0x00 / 2` (*invalid*). T-C drops it with `OVS-IN`.
+In mode A no `/25` UPDATE ever appears on that link.
+
+<p align="center"><img src="docs/media/tshark-ovs-invalid.png" alt="tshark decode: iBGP UPDATE for 198.51.100.0/25 carrying the BGP Origin Validation state extended community, value 2 (invalid)" width="80%"></p>
+
+## Web GUI
+
+`./gui/run.sh` → <http://localhost:8501>. A banner always answers the lab's question
+(**SAFE** / **HIJACKED**), and four tabs cover the whole workflow:
+
+| Tab | What you do |
+|---|---|
+| 🎮 **Lab** | start the lab, then ① pick a protection, ② launch one of the 4 attacks, ③ test the client's traffic (5 pings + HTTP). Live animated topology; routes, RPKI state and VRPs under *Technical details*. |
+| 🧪 **Experiments T0–T4** | run a scenario or all of them, once or as a series; verdict, delays and every piece of evidence, with JSON/CSV/PCAP downloads. |
+| ✅ **Classification C1–C4** | live announcements, FRR state vs. reference algorithm, with the reason for each result. |
+| 📊 **Results** | averages per scenario, repeated-series statistics, every recorded run. |
+
+<table>
+<tr>
+<td width="50%"><img src="docs/media/gui-details.png" alt="Technical details: best route of each router, T-A's verdict on the attacker's route, VRPs"></td>
+<td width="50%"><img src="docs/media/gui-classification.png" alt="Classification C1-C4: FRR state and reference algorithm agree"></td>
+</tr>
+<tr>
+<td align="center"><sub>Technical details: per-router best route and T-A's RPKI verdict.</sub></td>
+<td align="center"><sub>Classification C1–C4: FRR and the reference algorithm agree.</sub></td>
+</tr>
+</table>
+
+<p align="center"><img src="docs/media/gui-experiment.png" alt="Experiment T2: verdict, delays and evidence" width="80%"><br>
+<sub>A single T2 run launched from the GUI: verdict and measured delays (full evidence and downloads below it).</sub></p>
+
+## Command reference
+
+| Command | Does |
+|---|---|
+| `./lab.sh deploy` / `destroy` | build / remove the topology and the RPKI containers |
+| `./lab.sh secure` / `unsecure` | start RPKI and turn ROV on (mode A) / turn validation and filtering off |
+| `./lab.sh rov-mode <mode>` | `disabled`, `ingress_reject` (A) or `ovs_downstream` (B) |
+| `./lab.sh attacks` / `attack [type]` / `clear` | list / launch / withdraw an attack |
+| `./lab.sh check` | best route of every router + data-plane test: who gets the client's traffic? |
+| `./lab.sh scenario <T0..T4>` | one fully instrumented run |
+| `./lab.sh repeat <T> -n 5` / `campaign -n 5` | repeated series with statistics |
+| `./lab.sh classify` | validation tests C1–C4 |
+| `./lab.sh test` | unit tests |
+| `./rpki/rpki.sh status` | RPKI containers and the VRPs served |
+
+The same actions are available from Python:
 
 ```bash
-python3 -m controller state                 # compact live state
-python3 -m controller preconditions --rpki   # PASS/FAIL readiness report
+python3 -m controller state                    # compact live state (JSON with --json)
+python3 -m controller preconditions --rpki     # PASS/FAIL readiness report
 python3 -m controller rov-mode ovs_downstream
 python3 -m controller attack origin-spoof
 python3 -m controller route T-A 198.51.100.0/25
 python3 -m controller scenario T2
-python3 -m controller repeat T2 -n 5
-python3 -m controller campaign -n 3
-python3 -m controller classify
+python3 -m controller campaign -n 5
 ```
 
-## Software organisation (report §4.4.2)
+## Repository layout
 
 ```
-topology/     Containerlab topology (lab.clab.yml)
-configs/      FRR config per router (frr.conf) + RPKI route-map library (secure.conf)
-rpki/         Krill + Routinator, ROAs, RTR service (rpki.sh, roas.json, roas.py)
-controller/   orchestration: model, ROV algorithm, lab access, policy modes, attacks,
-              preconditions, controller + CLI (python3 -m controller)
-measurement/  probes, resource sampling, timing metrics, PCAP capture
-scenarios/    T0-T4 scenarios and C1-C4 classification
-results/       generated CSV / JSON / PCAP per run (git-ignored)
-tests/        unit tests for the pure logic  (python3 tests/test_rov.py)
-gui/          Streamlit control panel (app.py) + animated topology (topology.html)
-captures/     PCAPs: one set per run (<run_id>-attacker|ibgp|client|rtr.pcap) + samples
-livrables/    course deliverables: deployment readme (Word), video scripts, pitch, paper
+.
+├── lab.sh                 one-stop CLI (deploy, attack, secure, scenarios, tests…)
+├── topology/              Containerlab topology (lab.clab.yml)
+├── configs/<router>/      FRR configs: frr.conf (BGP/OSPF/filters) + secure.conf (ROV route-maps)
+├── rpki/                  Krill + Routinator orchestration, ROAs (roas.json), RTR service
+├── controller/            Python controller: lab access, RFC 6811 algorithm, ROV modes,
+│                          attacks, preconditions, CLI (python3 -m controller)
+├── measurement/           probes, resource sampling, delay metrics, PCAP capture
+├── scenarios/             scenarios T0–T4, repeated series, classification C1–C4
+├── gui/                   Streamlit control panel + animated topology
+├── tests/                 unit tests for the pure logic (no Docker needed)
+├── captures/samples/      reference PCAPs (hijack UPDATE, RTR sync, mode B iBGP with OVS)
+├── results/               generated per-run JSON / CSV (git-ignored)
+└── docs/                  guide, design report, Wireshark analysis, README media
 ```
 
-## Tests
+## Limitations
+
+- **ROV checks the origin, not the path.** A forged AS_PATH ending in the legitimate origin is
+  Valid (`origin-spoof`). Path security (BGPsec, ASPA) is out of scope.
+- **Mode B moves the risk inside the AS.** The border router keeps the Invalid route in its FIB,
+  and a single internal router without `OVS-IN` reopens the hijack.
+- **Lab-scale measurements.** One host, no injected latency or loss, IPv4 only, one ROA set;
+  delays are polling-bounded (0.4 s) and describe this lab's reactivity, not the Internet's.
+- ROV reduces the spread of announcements that contradict published RPKI data; it is not a
+  complete BGP security solution.
+
+## Documentation
+
+| Document | Contents |
+|---|---|
+| [`docs/GUIDE.md`](docs/GUIDE.md) | Beginner-friendly walkthrough of BGP, RPKI, ROV, the lab and every GUI tab |
+| [`docs/wireshark-analysis.pdf`](docs/wireshark-analysis.pdf) | Annotated packet analysis of the hijack and the RTR exchange |
+| [`docs/design-report-fr.pdf`](docs/design-report-fr.pdf) | Original design report (in French): requirements, architecture, test plan |
+
+## Running the tests
 
 ```bash
-python3 tests/test_rov.py     # pure-logic unit tests (any OS, no Docker)
-./lab.sh test                 # same, via lab.sh
+python3 tests/test_rov.py     # RFC 6811 algorithm and model, any OS, no Docker
+./lab.sh test                 # same, through lab.sh
 ```
 
-## Other commands
+## Authors
 
-| Command | Does |
-|---|---|
-| `./lab.sh check` | best route per router + data-plane traffic test |
-| `./lab.sh clear` / `withdraw` | stop the attack |
-| `./lab.sh unsecure` | no protection: ROV filtering and RPKI validation off |
-| `./lab.sh destroy` | remove the lab and the RPKI containers |
-| `./rpki/rpki.sh status` | RPKI containers and the VRPs served |
+Developed at INSAT (Tunis), Networks & Telecommunications (RT3), by:
+Bchir Youssef · Elarem Firas · Bedoui Azer · Miladi Karim · Riahi Youssef ·
+Ben Slama Hakim · El behi Ahmed · Harzallah Mohamed Amine.
 
-## Limits (report §6)
+## License
 
-ROV validates **who originates** a prefix, not the rest of the AS_PATH. The
-`origin-spoof` attack (forged `65030 65010`) stays **Valid** and ROV does not stop
-it — that needs BGPsec or ASPA. ROV reduces the propagation of announcements that
-are incompatible with the available RPKI authorizations; it is not a complete BGP
-security solution.
+Released under the [MIT License](LICENSE).
+
+## References
+
+- RFC 6480 — An Infrastructure to Support Secure Internet Routing (RPKI)
+- RFC 6811 — BGP Prefix Origin Validation
+- RFC 8097 — BGP Prefix Origin Validation State Extended Community
+- RFC 8210 — The RPKI to Router Protocol, Version 1
+- RFC 9319 — The Use of maxLength in the RPKI
+- RFC 10102 — Guidance to Avoid Carrying RPKI Validation States in Transitive BGP Path Attributes
